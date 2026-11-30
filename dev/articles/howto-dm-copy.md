@@ -264,7 +264,7 @@ my_dm_sqlite_resid$loans_residuals
 
 ``` fansi
 #> # A query:  ?? x 2
-#> # Database: sqlite 3.53.3 []
+#> # Database: sqlite 3.54.1 []
 #>       id   resid
 #>    <int>   <dbl>
 #>  1  4959 -31912.
@@ -336,7 +336,7 @@ deployed_dm
 
 ``` fansi
 #> ── Table source ───────────────────────────────────────────────────────────
-#> src:  sqlite 3.53.3 []
+#> src:  sqlite 3.54.1 []
 #> ── Metadata ───────────────────────────────────────────────────────────────
 #> Tables: `districts`, `clients`, `orders`, `cards`, `disps`, … (8 total)
 #> Columns: 47
@@ -380,7 +380,7 @@ dup_dm
 
 ``` fansi
 #> ── Table source ───────────────────────────────────────────────────────────
-#> src:  sqlite 3.53.3 []
+#> src:  sqlite 3.54.1 []
 #> ── Metadata ───────────────────────────────────────────────────────────────
 #> Tables: `districts`, `clients`, `orders`, `cards`, `disps`, … (8 total)
 #> Columns: 47

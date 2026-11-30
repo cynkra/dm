@@ -1,5 +1,15 @@
 # Changelog
 
+## dm 1.1.2.9023
+
+### Chore
+
+- Declare every vignette builder in DESCRIPTION
+  ([\#2548](https://github.com/cynkra/dm/issues/2548)).
+
+- Tidy DESCRIPTION with `usethis::use_tidy_description()`
+  ([\#2547](https://github.com/cynkra/dm/issues/2547)).
+
 ## dm 1.1.2.9022
 
 ### Chore
