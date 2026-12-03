@@ -103,7 +103,7 @@ Config/gha/extra-packages: odbc=?ignore-build-errors,
 Config/Needs/check: anthonynorth/roxyglobals
 Config/Needs/website: brio, bslib, cynkra/cynkratemplate, htmltools,
     pagedown, purrr, rmarkdown, whisker, xml2
-Config/roxygen2/version: 8.1.1.9000
+Config/roxygen2/version: 8.1.2.9000
 Config/testthat/edition: 3
 Config/testthat/parallel: false
 Config/testthat/start-first: zzx-deprecated, flatten, dplyr, filter-dm,
