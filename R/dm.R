@@ -836,7 +836,7 @@ pull_tbl.dm <- function(dm, table, ..., keyed = FALSE) {
 
   # for both dm and dm_zoomed
   # FIXME: shall we issue a special error in case someone tries sth. like: `pull_tbl(dm_for_filter, c(t4, t3))`?
-  table_name <- as_string(enexpr(table))
+  table_name <- pull_tbl_table_name(enquo(table))
   if (table_name == "") {
     abort_no_table_provided()
   }
@@ -856,7 +856,7 @@ pull_tbl.dm_zoomed <- function(dm, table, ..., keyed = FALSE) {
 
   check_dots_empty()
 
-  table_name <- as_string(enexpr(table))
+  table_name <- pull_tbl_table_name(enquo(table))
   zoomed <- dm_get_zoom(dm)
   if (table_name == "") {
     if (nrow(zoomed) == 1) {
@@ -869,6 +869,15 @@ pull_tbl.dm_zoomed <- function(dm, table, ..., keyed = FALSE) {
   } else {
     zoomed$zoom[[1]]
   }
+}
+
+# A quosure is needed so that a table name embraced in a wrapper function is supported.
+# The missing argument is mapped to the empty string, because `as_name()` fails for it.
+pull_tbl_table_name <- function(table_quo) {
+  if (quo_is_missing(table_quo)) {
+    return("")
+  }
+  as_name(table_quo)
 }
 
 #' @export
