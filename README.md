@@ -54,13 +54,13 @@ dm aims to:
 
 - Keep a set of related tables, their primary and foreign keys, and their descriptions together in one object,
   which behaves like a named list of tables.
-- Import an existing data model from a database in a single call to `dm_from_con()`,
+- Import an existing data model from a database in a single call to [`dm_from_con()`](https://dm.cynkra.com/reference/dm_from_con.html),
   including the keys for the backends that expose them.
 - Check a model against the data it holds:
   key uniqueness, referential integrity, and cardinalities between tables.
 - Draw the model as a diagram,
   and use the recorded keys to join and flatten tables without restating the join conditions every time.
-- Deploy a model to an RDBMS with `copy_dm_to()`,
+- Deploy a model to an RDBMS with [`copy_dm_to()`](https://dm.cynkra.com/reference/copy_dm_to.html),
   and insert, update or delete rows in place with the `dm_rows_*()` verbs.
 
 It is explicitly not trying to:
