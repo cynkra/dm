@@ -257,3 +257,17 @@ test_that("set autoincrement PK", {
       dm_get_all_pks()
   })
 })
+
+test_that("dm_add_pk() rejects renaming in column selections (#739)", {
+  my_dm <- dm(parent = tibble(pk = 1, b = 2))
+
+  expect_snapshot(error = TRUE, {
+    dm_add_pk(my_dm, parent, c(zz = pk))
+    dm_add_pk(my_dm, parent, c(pk, zz = b))
+  })
+
+  expect_identical(
+    dm_add_pk(my_dm, parent, c(pk = pk)),
+    dm_add_pk(my_dm, parent, pk)
+  )
+})

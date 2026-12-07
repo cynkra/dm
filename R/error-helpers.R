@@ -433,6 +433,18 @@ abort_only_named_args <- function(fun_name, name_meaning) {
   )
 }
 
+abort_tbl_colnames_changed <- function(table_name, old_colnames, new_colnames) {
+  cli::cli_abort(
+    c(
+      "Can't change the column names of table {.field {table_name}}.",
+      i = "Expected column names: {.field {old_colnames}}.",
+      x = "Actual column names: {.field {new_colnames}}."
+    ),
+    class = dm_error_full("tbl_colnames_changed"),
+    call = dm_error_call()
+  )
+}
+
 abort_wrong_syntax_set_cols <- function() {
   cli::cli_abort(
     "You seem to be using outdated syntax for setting colors, type {.code ?dm_set_colors()} for examples.",
