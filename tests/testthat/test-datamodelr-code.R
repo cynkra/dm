@@ -132,3 +132,21 @@ test_that("snapshot test for weird data models", {
 
   expect_snapshot_file(path, "weird.dot", compare = compare_file_text)
 })
+
+test_that("bdm_render_graph() passes width and height by name (#2465)", {
+  skip_if_not_installed("DiagrammeR")
+
+  graph <- bdm_create_graph(dm_get_data_model(dm_nycflights13()), font_size = list())
+
+  # Positional matching used to bind `width` and `height` to other arguments of `grViz()`.
+  # The widget then carried no layout engine and failed to render in the browser.
+  widget <- bdm_render_graph(graph, width = 300, height = 200)
+  expect_equal(widget$x$config$engine, "dot")
+  expect_equal(widget$width, 300)
+  expect_equal(widget$height, 200)
+
+  default_widget <- bdm_render_graph(graph)
+  expect_equal(default_widget$x$config$engine, "dot")
+  expect_null(default_widget$width)
+  expect_null(default_widget$height)
+})
