@@ -255,6 +255,8 @@ navbar:
           migrate your code, this is for you.
 development:
   mode: auto
+news:
+  cran_dates: false
 authors:
   Kirill Müller:
     href: http://krlmlr.info
