@@ -1,6 +1,7 @@
 # Submits the package to CRAN with the reusable workflow of krlmlr/r-release-actions,
 # whose README describes what each job does and what it expects from the package.
 # It builds nothing: it uploads the tarball that a green run of R-CMD-check.yaml on the same commit built, checked and uploaded.
+# That run is dispatched with `-f cran-submission=true`, so the tarball is recompressed as CRAN expects.
 # A submission writes a draft release, and no tag.
 # Dispatch it by hand on the branch to release:
 # `gh workflow run cran-submission.yaml --repo cynkra/dm --ref <branch> [-f dry-run=true]`.
