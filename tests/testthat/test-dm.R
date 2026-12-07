@@ -430,6 +430,42 @@ test_that("`pull_tbl()`-methods work (2)", {
   )
 })
 
+test_that("`pull_tbl()` supports embracing the table name (#1880)", {
+  pull_wrapper <- function(dm, table) {
+    pull_tbl(dm, {{ table }})
+  }
+
+  expect_equivalent_tbl(
+    pull_wrapper(dm_for_filter(), tf_5),
+    tf_5()
+  )
+  expect_equivalent_tbl(
+    pull_wrapper(dm_for_filter(), "tf_5"),
+    tf_5()
+  )
+
+  table_name <- "tf_5"
+  expect_equivalent_tbl(
+    pull_tbl(dm_for_filter(), !!table_name),
+    tf_5()
+  )
+
+  expect_equivalent_tbl(
+    pull_wrapper(dm_zoom_to(dm_for_filter(), tf_1), tf_1),
+    tf_1()
+  )
+  expect_equivalent_tbl(
+    pull_wrapper(dm_zoom_to(dm_for_filter(), tf_1)),
+    tf_1()
+  )
+
+  expect_snapshot(error = TRUE, {
+    pull_wrapper(dm_for_filter())
+    pull_wrapper(dm_for_filter(), tf_0)
+    pull_wrapper(dm_zoom_to(dm_for_filter(), tf_1), tf_2)
+  })
+})
+
 test_that("numeric subsetting works", {
   # check specifically for the right output in one case
   expect_equivalent_tbl(dm_for_filter()[[4]], tf_4())

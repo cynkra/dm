@@ -357,6 +357,24 @@
       Error in `pull_tbl()`:
       ! `keyed = TRUE` not supported for zoomed dm objects.
 
+# `pull_tbl()` supports embracing the table name (#1880)
+
+    Code
+      pull_wrapper(dm_for_filter())
+    Condition
+      Error in `pull_tbl()`:
+      ! Argument `table` is missing.
+    Code
+      pull_wrapper(dm_for_filter(), tf_0)
+    Condition
+      Error in `pull_tbl()`:
+      ! Table tf_0 not in <dm> object. Available table names: tf_1, tf_2, tf_3, tf_4, tf_5, and tf_6.
+    Code
+      pull_wrapper(dm_zoom_to(dm_for_filter(), tf_1), tf_2)
+    Condition
+      Error in `pull_tbl()`:
+      ! Table `tf_2` not zoomed, zoomed tables: `tf_1`.
+
 # output
 
     Code
