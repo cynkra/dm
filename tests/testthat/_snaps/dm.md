@@ -341,6 +341,38 @@
       Error in `as_dm()`:
       ! Can't coerce <numeric> to <dm>.
 
+# as_dm() and dm() reject elements that are not tables (#2197, #1248)
+
+    Code
+      as_dm(list(a = tibble(x = 1), b = 1, c = list(tibble(y = 1))))
+    Condition
+      Error in `as_dm()`:
+      ! All tables in a <dm> must be data frames or lazy tables.
+      x Element `b` is of class <numeric>.
+      x Element `c` is of class <list>.
+    Code
+      as_dm(list(tibble(x = 1), NULL))
+    Message
+      New names:
+      * `` -> `...1`
+      * `` -> `...2`
+    Condition
+      Error in `as_dm()`:
+      ! All tables in a <dm> must be data frames or lazy tables.
+      x Element `...2` is of class <NULL>.
+    Code
+      dm(a = tibble(x = 1), b = 1)
+    Condition
+      Error in `dm()`:
+      ! All tables in a <dm> must be data frames or lazy tables.
+      x Element `b` is of class <numeric>.
+    Code
+      dm(list(tibble(x = 1), tibble(y = 1)))
+    Condition
+      Error in `dm()`:
+      ! All tables in a <dm> must be data frames or lazy tables.
+      x Element `list(tibble(x = 1), tibble(y = 1))` is of class <list>.
+
 # 'compute.dm()' fails with `temporary = FALSE` (#2059)
 
     Code

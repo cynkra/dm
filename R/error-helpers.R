@@ -248,6 +248,21 @@ abort_what_a_weird_object <- function(class) {
   )
 }
 
+abort_not_a_table <- function(names, classes) {
+  # The element names are user input and may contain braces,
+  # which cli would otherwise try to interpolate.
+  names <- gsub("}", "}}", gsub("{", "{{", names, fixed = TRUE), fixed = TRUE)
+  bullets <- set_names(
+    paste0("Element ", tick(names), " is of class {.cls ", classes, "}."),
+    rep("x", length(names))
+  )
+  cli::cli_abort(
+    c("All tables in a {.cls dm} must be data frames or lazy tables.", bullets),
+    class = dm_error_full("not_a_table"),
+    call = dm_error_call()
+  )
+}
+
 abort_squash_limited <- function(func = "dm_flatten_to_tbl", recursive_arg = ".recursive") {
   cli::cli_abort(
     "Recursive flattening only supports {.fn left_join}, {.fn inner_join}, or {.fn full_join}.",

@@ -250,6 +250,35 @@ test_that("as_dm() rejects non-list objects", {
   })
 })
 
+test_that("as_dm() and dm() reject elements that are not tables (#2197, #1248)", {
+  expect_snapshot(error = TRUE, {
+    as_dm(list(a = tibble(x = 1), b = 1, c = list(tibble(y = 1))))
+    as_dm(list(tibble(x = 1), NULL))
+    dm(a = tibble(x = 1), b = 1)
+    dm(list(tibble(x = 1), tibble(y = 1)))
+  })
+
+  expect_error(
+    as_dm(list("{a}" = 1)),
+    class = dm_error("not_a_table")
+  )
+
+  tbls <- list(a = tibble(x = 1), b = data.frame(y = 1))
+  expect_identical(dm_get_tables(as_dm(tbls)), dm_get_tables(new_dm(tbls)))
+})
+
+test_that("as_dm() accepts lazy tables", {
+  skip_if_not_installed("dbplyr")
+  skip_if_not_installed("duckdb")
+
+  con <- DBI::dbConnect(duckdb::duckdb())
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+  lazy <- dplyr::copy_to(con, tibble(x = 1), "a")
+
+  expect_silent(dm_validate(as_dm(list(a = lazy))))
+  expect_silent(dm_validate(dm(a = lazy)))
+})
+
 test_that("creation of empty `dm` works", {
   expect_true(
     is_empty(dm())
