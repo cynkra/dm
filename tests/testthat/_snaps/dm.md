@@ -350,6 +350,7 @@
       ! All tables in a <dm> must be data frames or lazy tables.
       x Element `b` is of class <numeric>.
       x Element `c` is of class <list>.
+      i Use `dm(!!!x)` or `as_dm(x)` to create a dm from a list of tables.
     Code
       as_dm(list(tibble(x = 1), NULL))
     Message
@@ -372,6 +373,22 @@
       Error in `dm()`:
       ! All tables in a <dm> must be data frames or lazy tables.
       x Element `list(tibble(x = 1), tibble(y = 1))` is of class <list>.
+      i Use `dm(!!!x)` or `as_dm(x)` to create a dm from a list of tables.
+
+# as_dm() and dm() name classes that contain braces
+
+    Code
+      dm(a = structure(list(), class = "we{ird"))
+    Condition
+      Error in `dm()`:
+      ! All tables in a <dm> must be data frames or lazy tables.
+      x Element `a` is of class <we{ird>.
+    Code
+      as_dm(list(a = structure(list(), class = c("{.emph x}", "y"))))
+    Condition
+      Error in `as_dm()`:
+      ! All tables in a <dm> must be data frames or lazy tables.
+      x Element `a` is of class <{.emph x}>.
 
 # 'compute.dm()' fails with `temporary = FALSE` (#2059)
 
