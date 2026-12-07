@@ -1,5 +1,91 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# dm 1.1.2.9025
+
+## Chore
+
+- Auto-update from GitHub Actions (#2553).
+
+
+# dm 1.1.2.9024
+
+## Testing
+
+- Compare the datamodelr .dot snapshots as text (#2551).
+
+
+# dm 1.1.2.9023
+
+## Chore
+
+- Declare every vignette builder in DESCRIPTION (#2548).
+
+- Tidy DESCRIPTION with `usethis::use_tidy_description()` (#2547).
+
+
+# dm 1.1.2.9022
+
+## Chore
+
+- Auto-update from GitHub Actions (#2544).
+
+## Continuous integration
+
+- Sync the workflows with cynkra/cynkratemplate (#2545).
+
+
+# dm 1.1.2.9021
+
+## Chore
+
+- Drop the local favicon copy, the template ships it (#2541).
+
+
+# dm 1.1.2.9020
+
+## Chore
+
+- Auto-update from GitHub Actions (#2538).
+
+
+# dm 1.1.2.9019
+
+## Bug fixes
+
+### ci
+
+- Restore the custom `before-install` and `after-install` actions (#2537).
+
+## Continuous integration
+
+- Run coverage checks after pkgdown push.
+
+## bugfix
+
+- 'mutate.zoomed_dm()' when no keys are tracked (#146).
+
+## Uncategorized
+
+- Feat(ci): Render `README.md` and `index.md` in CI (cynkra/cynkratemplate#118).
+
+- Ci: Bound every job with `timeout-minutes` (cynkra/cynkratemplate#144).
+
+- Fix(revdep2): Let a slice with no packages check nothing instead of failing (cynkra/cynkratemplate#150).
+
+
+# dm 1.1.2.9018
+
+## Documentation
+
+- Break lines at meaning boundaries (#2510).
+
+- Drop the branch from the coverage badge (#2503).
+
+- Harmonize README and pkgdown front page rendering (#2505).
+
+- Use `pak::pak()` for the development install (#2499).
+
+
 # dm 1.1.2.9017
 
 ## Continuous integration
@@ -214,14 +300,14 @@
 - Switching to development version.
 
 
-# dm 1.1.2
+# dm 1.1.2 (2026-05-17)
 
 ## Bug fixes
 
 - Fix for upcoming dbplyr 2.6.0 release (@hadley, #2454).
 
 
-# dm 1.1.1
+# dm 1.1.1 (2026-03-05)
 
 ## Bug fixes
 
@@ -230,7 +316,7 @@
 - Remove spurious debugging output.
 
 
-# dm 1.1.0
+# dm 1.1.0 (2026-02-25)
 
 ## Features
 
@@ -338,7 +424,7 @@
 - `dm_paste()` limits its pipelines to up to 100 steps, splitting longer pipelines as needed (#2301).
 
 
-# dm 1.0.12
+# dm 1.0.12 (2025-07-02)
 
 ## Bug fixes
 
@@ -381,7 +467,7 @@
 - Fix compatibility with waldo \>= 0.6.0 (#2240).
 
 
-# dm 1.0.11
+# dm 1.0.11 (2024-11-25)
 
 ## Features
 
@@ -404,7 +490,7 @@
 - Fix compatibility with waldo \>= 0.6.0 (#2240).
 
 
-# dm 1.0.10
+# dm 1.0.10 (2024-01-21)
 
 ## Chore
 
@@ -413,7 +499,7 @@
 - Reexport `tibble::glimpse()` instead of `pillar::glimpse()` to avoid pillar dependency with roxygen2 7.3.0 (#2179).
 
 
-# dm 1.0.9
+# dm 1.0.9 (2024-01-08)
 
 ## Features
 
@@ -424,7 +510,7 @@
 - Adapt to DBI \>= 1.2.0 (#2148, #2155).
 
 
-# dm 1.0.8
+# dm 1.0.8 (2023-11-02)
 
 ## Bug fixes
 
@@ -459,7 +545,7 @@
 - Remove most skips from tests (#2052).
 
 
-# dm 1.0.7
+# dm 1.0.7 (2023-10-24)
 
 ## Features
 
@@ -550,7 +636,7 @@
 - Add ellipsis to `tbl_sum()` signature (#1941).
 
 
-# dm 1.0.6
+# dm 1.0.6 (2023-07-21)
 
 ## Bug fixes
 
@@ -597,7 +683,7 @@
 - Fix local tests (#1921).
 
 
-# dm 1.0.5
+# dm 1.0.5 (2023-03-16)
 
 ## Features
 
@@ -624,7 +710,7 @@
 - Make sure `{dm}` passes "noSuggests" workflow (#1659).
 
 
-# dm 1.0.4
+# dm 1.0.4 (2023-02-11)
 
 ## Features
 
@@ -667,14 +753,14 @@
 - Use correctly typed missing value for lists (@DavisVaughan, #1686).
 
 
-# dm 1.0.3
+# dm 1.0.3 (2022-10-12)
 
 ## Chore
 
 - Avoid running example without database connection.
 
 
-# dm 1.0.2
+# dm 1.0.2 (2022-09-20)
 
 ## Features
 
@@ -699,7 +785,7 @@
 - Reenable `dm_rows_update()` test (#1437).
 
 
-# dm 1.0.1
+# dm 1.0.1 (2022-08-06)
 
 ## Features
 
@@ -710,7 +796,7 @@
 - Use `dm_ptype()` in `dm_gui()`, generate better code (#1353).
 
 
-# dm 1.0.0
+# dm 1.0.0 (2022-07-21)
 
 ## Features
 
@@ -785,7 +871,7 @@
 - Tests for datamodelr code (#1215).
 
 
-# dm 0.3.0
+# dm 0.3.0 (2022-07-06)
 
 ## Features
 
@@ -852,7 +938,7 @@
 - Test duckdb and MariaDB on GHA (#1091, #1136).
 
 
-# dm 0.2.8
+# dm 0.2.8 (2022-04-08)
 
 ## Features
 
@@ -874,7 +960,7 @@
 - Require rlang 1.0.1 (#840).
 
 
-# dm 0.2.7
+# dm 0.2.7 (2022-02-03)
 
 ## Features
 
@@ -895,7 +981,7 @@
 - Simplify database checks on GitHub Actions (#712).
 
 
-# dm 0.2.6
+# dm 0.2.6 (2021-11-21)
 
 ## Features
 
@@ -917,7 +1003,7 @@
 - Fix compatibility with dplyr 1.0.8 (#698).
 
 
-# dm 0.2.5
+# dm 0.2.5 (2021-10-15)
 
 ## Features
 
@@ -945,7 +1031,7 @@
 - Adapt MSSQL tests to testthat update (#648).
 
 
-# dm 0.2.4
+# dm 0.2.4 (2021-09-30)
 
 ## Features
 
@@ -970,7 +1056,7 @@
 - Add CI run for validating all new `dm` objects (#597).
 
 
-# dm 0.2.3
+# dm 0.2.3 (2021-06-20)
 
 ## Bug fixes
 
@@ -985,7 +1071,7 @@
 - Skip examples that might require internet access on non-CI platforms.
 
 
-# dm 0.2.2
+# dm 0.2.2 (2021-06-13)
 
 ## Features
 
@@ -998,7 +1084,7 @@
 - Establish compatibility with testthat > 3.0.2 (#566, @moodymudskipper).
 
 
-# dm 0.2.1
+# dm 0.2.1 (2021-05-11)
 
 ## Breaking changes
 
@@ -1023,7 +1109,7 @@
 - Drop `"dm_v1"` class from dm objects again, this would have made every S3 dispatch more costly. Relying on an internal `"version"` attribute instead (#547).
 
 
-# dm 0.2.0
+# dm 0.2.0 (2021-05-03)
 
 ## Breaking changes
 
@@ -1042,7 +1128,7 @@
 - `rows_truncate()` implemented for data frames (#335).
 - `dm_enum_fk_candidates()` enumerates column in the order they apper in the table (#335).
 
-# dm 0.1.13
+# dm 0.1.13 (2021-04-25)
 
 ## Features
 
@@ -1069,14 +1155,14 @@
 - Test DuckDB on GitHub Actions (#498).
 
 
-# dm 0.1.12
+# dm 0.1.12 (2021-02-15)
 
 - `dm_from_src()` gains `dbname` argument for MSSQL (#472).
 - Implement `count()` and `tally()` for dplyr 1.0.3 compatibility (#475).
 - Use databases.pacha.dev instead of db-edu.pacha.dev (#478, @pachamaltese).
 
 
-# dm 0.1.10
+# dm 0.1.10 (2021-01-07)
 
 - Columns with missing values are no longer primary keys (#469).
 - Fix `dm_from_src()` for MSSQL when `learn_keys = FALSE` (#427).
@@ -1084,7 +1170,7 @@
 - Fix compatibility with testthat 3.0.1 (#457).
 
 
-# dm 0.1.9
+# dm 0.1.9 (2020-11-18)
 
 - New `vignette("howto-dm-copy", package = "dm")` and `vignette("howto-dm-rows", package = "dm")` discuss updating data on the database. In part derived from `vignette("howto-dm-db", package = "dm")` (#411, @jawond).
 - New `dm_mutate_tbl()` (#448).
@@ -1092,13 +1178,13 @@
 - Use testthat 3e (#455).
 
 
-# dm 0.1.7
+# dm 0.1.7 (2020-09-02)
 
 - Bump RMariaDB required version to 1.0.10 to work around timeout with `R CMD check`.
 - `dm_from_src()` accepts `schema` argument for MSSQL databases (#367).
 
 
-# dm 0.1.6
+# dm 0.1.6 (2020-07-30)
 
 ## Breaking changes
 
@@ -1126,7 +1212,7 @@
 - Fix database tests on CI (#416).
 
 
-# dm 0.1.5
+# dm 0.1.5 (2020-07-03)
 
 ## Features
 
@@ -1149,7 +1235,7 @@
 - Testing packages with all "Suggests" uninstalled.
 
 
-# dm 0.1.4
+# dm 0.1.4 (2020-06-07)
 
 ## Features
 
@@ -1178,7 +1264,7 @@
 - Use GitHub Actions (#369, @pat-s).
 
 
-# dm 0.1.3
+# dm 0.1.3 (2020-05-25)
 
 - Avoid `src_sqlite()` in vignettes (#372).
 - Rename vignettes (#349).
@@ -1188,7 +1274,7 @@
 - Fix compatibility with dplyr 1.0.0.
 
 
-# dm 0.1.2
+# dm 0.1.2 (2020-05-04)
 
 ## Features
 
@@ -1238,7 +1324,7 @@
 - Expand definitions of deprecated functions (#204).
 
 
-# dm 0.1.1
+# dm 0.1.1 (2020-03-12)
 
 - Implement `format.dm()`.
 - Adapt to tidyselect 1.0.0 (#257).
