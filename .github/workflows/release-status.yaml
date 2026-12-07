@@ -1,0 +1,28 @@
+# Finishes a release once CRAN has accepted it, with the reusable workflow of krlmlr/r-release-actions,
+# whose README describes what it tags, publishes, commits and merges.
+# A run without a draft release does nothing.
+# Nightly, and by hand with `gh workflow run release-status.yaml --repo cynkra/dm [-f dry-run=true]`.
+# Only on cynkra/dm: in a fork, the job is skipped.
+on:
+  schedule:
+    - cron: "43 5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Dry run: check and report everything, but tag, publish, commit, merge, close and comment nothing"
+        type: boolean
+        default: false
+
+name: release-status
+
+permissions: {}
+
+jobs:
+  release-status:
+    if: github.repository == 'cynkra/dm'
+    uses: krlmlr/r-release-actions/.github/workflows/release-status.yaml@main
+    permissions:
+      contents: write
+      pull-requests: write
+    with:
+      dry-run: ${{ inputs.dry-run == true }}
