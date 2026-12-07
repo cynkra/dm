@@ -2,17 +2,17 @@
 #'
 #' @description
 #' `dm_add_uk()` marks the specified columns as a unique key of the specified table.
-#' If `check == TRUE`, then it will first check if
-#' the given combination of columns is a unique key of the table.
+#' If `check == TRUE`, then it will first check if the given combination of columns is a unique key of the table.
 #'
 #' @inheritParams dm_add_pk
 #'
 #' @details The difference between a primary key (PK) and a unique key (UK) consists in the following:
-#' - When a local `dm` is copied to a database (DB) with `copy_dm_to()`, a PK will be set on the DB by default, whereas a UK is being ignored.
+#' - When a local `dm` is copied to a database (DB) with `copy_dm_to()`,
+#'   a PK will be set on the DB by default, whereas a UK is being ignored.
 #' - A PK can be set as an `autoincrement` key (also implemented on certain DBMS when the `dm` is transferred to the DB)
 #' - There can be only one PK for each table, whereas there can be unlimited UKs
-#' - A UK will be used, if the same table has an autoincrement PK in addition, to ensure that during delta load processes
-#'   on the DB (cf. [dm_rows_append()]) the foreign keys are updated accordingly.
+#' - A UK will be used, if the same table has an autoincrement PK in addition,
+#'   to ensure that during delta load processes on the DB (cf. [dm_rows_append()]) the foreign keys are updated accordingly.
 #'   If no UK is available, the insertion is done row-wise, which also ensures a correct matching, but can be much slower.
 #' - A UK can generally enhance the data model by adding additional information
 #' - There can also be implicit UKs, when the columns addressed by a foreign key are neither a PK nor a UK.
@@ -45,6 +45,7 @@
 #' @export
 dm_add_uk <- function(dm, table, columns, ..., check = FALSE) {
   check_dots_empty()
+  dm_local_error_call()
 
   check_not_zoomed(dm)
 
@@ -53,7 +54,9 @@ dm_add_uk <- function(dm, table, columns, ..., check = FALSE) {
 
   check_required(columns)
   col_expr <- enexpr(columns)
-  col_name <- names(eval_select_indices(col_expr, colnames(table)))
+  # A key refers to existing columns by name.
+  # A renaming selection would store the new name, which is not a column of the table.
+  col_name <- names(eval_select_indices(col_expr, colnames(table), allow_rename = FALSE))
 
   if (check) {
     table_from_dm <- dm_get_filtered_table(dm, table_name)
@@ -88,9 +91,8 @@ dm_add_uk_impl <- function(dm, table, column) {
 #' Get all unique keys of a [`dm`] object
 #'
 #' @description
-#' `dm_get_all_uks()` checks the `dm` object for unique keys
-#' (primary keys, explicit and implicit unique keys) and returns the tables and
-#' the respective unique key columns.
+#' `dm_get_all_uks()` checks the `dm` object for unique keys (primary keys, explicit and implicit unique keys)
+#' and returns the tables and the respective unique key columns.
 #'
 #' @family primary key functions
 #' @param table One or more table names, unquoted,
@@ -117,6 +119,7 @@ dm_add_uk_impl <- function(dm, table, column) {
 #'   dm_get_all_uks()
 dm_get_all_uks <- function(dm, table = NULL, ...) {
   check_dots_empty()
+  dm_local_error_call()
   check_not_zoomed(dm)
   table_expr <- enexpr(table) %||% src_tbls_impl(dm, quiet = TRUE)
   table_names <- eval_select_table(table_expr, set_names(src_tbls_impl(dm, quiet = TRUE)))
@@ -191,6 +194,7 @@ dm_get_all_implicit_uks_def_impl <- function(def, table = NULL, all_explicit) {
 #'
 #' @export
 dm_rm_uk <- function(dm, table = NULL, columns = NULL, ...) {
+  dm_local_error_call()
   dm_rm_uk_(dm, {{ table }}, {{ columns }}, ...)
 }
 
@@ -234,11 +238,10 @@ dm_rm_uk_impl <- function(dm, table_name, columns, error_call = caller_env()) {
       )
     )
 
-    # if `columns` is not NULL, it refers to only one UK, therefore we can choose
-    # the first element of the list created by `map2()`
+    # if `columns` is not NULL, it refers to only one UK, therefore we can choose the first element of the list created by `map2()`
 
-    # FIXME: error message should be more informative: which UKs are available
-    # for the given table? What was the user input for `columns`?
+    # FIXME: error message should be more informative: which UKs are available for the given table?
+    # What was the user input for `columns`?
     if (!any(ii_col[[1]])) {
       abort_uk_not_defined()
     }
@@ -262,8 +265,7 @@ dm_rm_uk_impl <- function(dm, table_name, columns, error_call = caller_env()) {
       )
     )
   }
-  # Execute
-  # in case `length(i) > 1`: all tables have all their UKs removed, respectively
+  # Execute in case `length(i) > 1`: all tables have all their UKs removed, respectively
   def$uks[i] <- if (length(i) > 1) {
     list_of(new_uk())
   } else {
@@ -276,12 +278,17 @@ dm_rm_uk_impl <- function(dm, table_name, columns, error_call = caller_env()) {
 # Error -------------------------------------------------------------------
 
 abort_uk_not_defined <- function() {
-  cli::cli_abort("No unique keys to remove.", class = dm_error_full("uk_not_defined"))
+  cli::cli_abort(
+    "No unique keys to remove.",
+    class = dm_error_full("uk_not_defined"),
+    call = dm_error_call()
+  )
 }
 
 abort_no_uk_if_pk <- function(table, column, type = "PK") {
   cli::cli_abort(
     "A {type} ({commas(tick(column))}) for table {.field {table}} already exists, not adding UK.",
-    class = dm_error_full("no_uk_if_pk")
+    class = dm_error_full("no_uk_if_pk"),
+    call = dm_error_call()
   )
 }

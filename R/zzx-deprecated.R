@@ -756,8 +756,7 @@ abort_rm_fk_col_missing <- function() {
 }
 
 #' @description
-#' `dm_add_tbl` is deprecated as of dm 1.0.0, because the same functionality
-#' is offered by [dm()] with `.name_repair = "unique"`.
+#' `dm_add_tbl` is deprecated as of dm 1.0.0, because the same functionality is offered by [dm()] with `.name_repair = "unique"`.
 #' @rdname deprecated
 #' @keywords internal
 #' @export
@@ -785,8 +784,7 @@ dm_add_tbl <- function(dm, ..., repair = "unique", quiet = FALSE) {
 }
 
 #' @description
-#' `dm_bind()`  is deprecated as of dm 1.0.0, because the same functionality
-#' is offered by [dm()].
+#' `dm_bind()` is deprecated as of dm 1.0.0, because the same functionality is offered by [dm()].
 #'
 #' @rdname deprecated
 #' @keywords internal
@@ -801,8 +799,8 @@ dm_bind <- function(..., repair = "check_unique", quiet = FALSE) {
 }
 
 #' @description
-#' `dm_squash_to_tbl()`  is deprecated as of dm 1.0.0, because the same functionality
-#' is offered by [dm_flatten_to_tbl()] with `.recursive = TRUE`.
+#' `dm_squash_to_tbl()` is deprecated as of dm 1.0.0,
+#' because the same functionality is offered by [dm_flatten_to_tbl()] with `.recursive = TRUE`.
 #'
 #' @rdname deprecated
 #' @keywords internal
@@ -838,8 +836,7 @@ dm_squash_to_tbl <- function(dm, start, ..., join = left_join) {
 
 #' @description
 #' `rows_truncate()` is deprecated as of dm 1.0.0, because it's a DDL operation
-#' and requires different permissions than the
-#' [`dplyr::rows_*()`][dplyr::rows_insert()] functions.
+#' and requires different permissions than the [`dplyr::rows_*()`][dplyr::rows_insert()] functions.
 #'
 #' @rdname deprecated
 #' @keywords internal
@@ -912,7 +909,9 @@ target_table_name <- function(x, in_place) {
 
   # Abort if requested but can't write
   if (is_null(name) && is_true(in_place)) {
-    abort("Can't determine name for target table. Set `in_place = FALSE` to return a lazy table.")
+    cli::cli_abort(
+      "Can't determine name for target table. Set {.code in_place = FALSE} to return a lazy table."
+    )
   }
 
   # Verbose by default

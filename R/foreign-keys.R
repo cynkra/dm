@@ -1,23 +1,20 @@
 #' Add foreign keys
 #'
 #' @description
-#' `dm_add_fk()` marks the specified `columns` as the foreign key of table `table` with
-#' respect to a key of table `ref_table`.
+#' `dm_add_fk()` marks the specified `columns` as the foreign key of table `table` with respect to a key of table `ref_table`.
 #' Usually the referenced columns are a primary key in `ref_table`.
 #' However, it is also possible to specify other columns via the `ref_columns` argument.
-#' If `check == TRUE`, then it will first check if the values in `columns` are a subset
-#' of the values of the key in table `ref_table`.
+#' If `check == TRUE`, then it will first check if the values in `columns` are a subset of the values of the key in table `ref_table`.
 #'
 #' @inheritParams dm_add_pk
-#' @param columns The columns of `table` which are to become the foreign key columns that
-#'   reference `ref_table`.
+#' @param columns The columns of `table` which are to become the foreign key columns that reference `ref_table`.
 #'   To define a compound key, use `c(col1, col2)`.
 #' @param ref_table The table which `table` will be referencing.
 #' @param ref_columns The column(s) of `table` which are to become the referenced column(s) in `ref_table`.
 #'   By default, the primary key is used.
 #'   To define a compound key, use `c(col1, col2)`.
-#' @param check Boolean, if `TRUE`, a check will be performed to determine if the values of
-#'   `columns` are a subset of the values of the key column(s) of `ref_table`.
+#' @param check Boolean, if `TRUE`,
+#'   a check will be performed to determine if the values of `columns` are a subset of the values of the key column(s) of `ref_table`.
 #' @param on_delete
 #'   `r lifecycle::badge("experimental")`
 #'
@@ -32,8 +29,7 @@
 #' @family foreign key functions
 #'
 #' @details
-#' It is possible that a foreign key (FK) is pointing to columns that are neither primary (PK) nor
-#' explicit unique keys (UK).
+#' It is possible that a foreign key (FK) is pointing to columns that are neither primary (PK) nor explicit unique keys (UK).
 #' This can happen
 #'   1. when a FK is added without a corresponding PK or UK being present in the parent table
 #'   1. when the PK or UK is removed ([`dm_rm_pk()`]/[`dm_rm_uk()`]) without first removing the associated FKs.
@@ -80,6 +76,7 @@ dm_add_fk <- function(
   on_delete = c("no_action", "cascade")
 ) {
   check_dots_empty()
+  dm_local_error_call()
   check_not_zoomed(dm)
   table_name <- dm_tbl_name(dm, {{ table }})
   ref_table_name <- dm_tbl_name(dm, {{ ref_table }})
@@ -87,7 +84,9 @@ dm_add_fk <- function(
 
   table_obj <- tbl_impl(dm, table_name)
   col_expr <- enexpr(columns)
-  col_name <- names(eval_select_indices(col_expr, colnames(table_obj)))
+  # A key refers to existing columns by name.
+  # A renaming selection would store the new name, which is not a column of the table.
+  col_name <- names(eval_select_indices(col_expr, colnames(table_obj), allow_rename = FALSE))
 
   ref_table_obj <- tbl_impl(dm, ref_table_name)
   ref_col_expr <- enexpr(ref_columns)
@@ -100,7 +99,11 @@ dm_add_fk <- function(
 
     ref_col_name <- get_key_cols(ref_key)
   } else {
-    ref_col_name <- names(eval_select_indices(ref_col_expr, colnames(ref_table_obj)))
+    ref_col_name <- names(eval_select_indices(
+      ref_col_expr,
+      colnames(ref_table_obj),
+      allow_rename = FALSE
+    ))
   }
 
   # FIXME: COMPOUND:: Clean check with proper error message
@@ -189,6 +192,7 @@ dm_add_fk_impl <- function(dm, table, column, ref_table, ref_column, on_delete) 
 #' @keywords internal
 dm_has_fk <- function(dm, table, ref_table, ...) {
   check_dots_empty()
+  dm_local_error_call()
   check_not_zoomed(dm)
 
   deprecate_warn("0.2.1", "dm::dm_has_fk()", "dm::dm_get_all_fks()")
@@ -206,6 +210,7 @@ dm_has_fk_impl <- function(dm, table_name, ref_table_name) {
 #' @export
 dm_get_fk <- function(dm, table, ref_table, ...) {
   check_dots_empty()
+  dm_local_error_call()
   check_not_zoomed(dm)
 
   deprecate_warn("0.2.1", "dm::dm_get_fk()", "dm::dm_get_all_fks()")
@@ -261,6 +266,7 @@ dm_get_fk2_impl <- function(dm, table_name, ref_table_name) {
 #' @export
 dm_get_all_fks <- function(dm, parent_table = NULL, ...) {
   check_dots_empty()
+  dm_local_error_call()
   check_not_zoomed(dm)
   table_expr <- enexpr(parent_table) %||% src_tbls_impl(dm, quiet = TRUE)
   table_names <- eval_select_table(table_expr, set_names(src_tbls_impl(dm, quiet = TRUE)))
@@ -334,6 +340,7 @@ dm_get_all_fks_def_impl <- function(
 #'   dm_draw()
 dm_rm_fk <- function(dm, table = NULL, columns = NULL, ref_table = NULL, ref_columns = NULL, ...) {
   check_dots_empty()
+  dm_local_error_call()
   check_not_zoomed(dm)
 
   table_name <- dm_tbl_name_null(dm, {{ table }})
@@ -527,11 +534,9 @@ dm_rm_fk_impl <- function(
 #' - the error message triggered for unsuitable candidates that may include the types of mismatched columns
 #'
 #' @section Life cycle:
-#' These functions are marked "experimental" because we are not yet sure about
-#' the interface, in particular if we need both `dm_enum...()` and `enum...()`
-#' variants.
-#' Changing the interface later seems harmless because these functions are
-#' most likely used interactively.
+#' These functions are marked "experimental" because we are not yet sure about the interface,
+#' in particular if we need both `dm_enum...()` and `enum...()` variants.
+#' Changing the interface later seems harmless because these functions are most likely used interactively.
 #'
 #' @return A tibble with the following columns:
 #'   \describe{
@@ -552,6 +557,7 @@ dm_rm_fk_impl <- function(
 #' @export
 dm_enum_fk_candidates <- function(dm, table, ref_table, ...) {
   check_dots_empty()
+  dm_local_error_call()
   check_not_zoomed(dm)
   # FIXME: with "direct" filter maybe no check necessary: but do we want to check
   # for tables retrieved with `tbl()` or with `dm_get_tables()[[table_name]]`
@@ -646,7 +652,7 @@ check_fk <- function(t1, t1_name, colname, t2, t2_name, pk, max_value = MAX_COMM
       filter(!(!!any_value_na_expr)) %>%
       anti_join(t2_join, by = val_names) %>%
       arrange(desc(n), !!!syms(val_names)) %>%
-      head(max_value + 1L) %>%
+      head_at_most(max_value + 1L) %>%
       collect(),
     error = identity
   )
@@ -700,10 +706,15 @@ fk_table_to_def_fks <- function(
 abort_fk_exists <- function(child_table_name, colnames, parent_table_name) {
   cli::cli_abort(
     "({commas(tick(colnames))}) is already a foreign key of table {.field {child_table_name}} into table {.field {parent_table_name}}.",
-    class = dm_error_full("fk_exists")
+    class = dm_error_full("fk_exists"),
+    call = dm_error_call()
   )
 }
 
 abort_is_not_fkc <- function() {
-  cli::cli_abort("No foreign keys to remove.", class = dm_error_full("is_not_fkc"))
+  cli::cli_abort(
+    "No foreign keys to remove.",
+    class = dm_error_full("is_not_fkc"),
+    call = dm_error_call()
+  )
 }

@@ -1,19 +1,3 @@
-# print() and format() methods for subclass `dm_zoomed` work
-
-    Code
-      dm_for_filter() %>% dm_zoom_to(tf_5) %>% as_dm_zoomed_df() %>% tbl_sum()
-    Output
-      Zoomed table     A tibble 
-            "tf_5"      "4 x 4" 
-
----
-
-    Code
-      dm_for_filter() %>% dm_zoom_to(tf_2) %>% as_dm_zoomed_df() %>% tbl_sum()
-    Output
-      Zoomed table     A tibble 
-            "tf_2"      "6 x 4" 
-
 # zoom output for compound keys
 
     Code

@@ -2,10 +2,8 @@
 #'
 #' @description
 #' `dm_add_pk()` marks the specified columns as the primary key of the specified table.
-#' If `check == TRUE`, then it will first check if
-#' the given combination of columns is a unique key of the table.
-#' If `force == TRUE`, the function will replace an already
-#' set key, without altering foreign keys previously pointing to that primary key.
+#' If `check == TRUE`, then it will first check if the given combination of columns is a unique key of the table.
+#' If `force == TRUE`, the function will replace an already set key, without altering foreign keys previously pointing to that primary key.
 #'
 #' @details There can be only one primary key per table in a [`dm`].
 #' It's possible though to set an unlimited number of unique keys using [dm_add_uk()]
@@ -17,13 +15,11 @@
 #' @param columns Table columns, unquoted.
 #'   To define a compound key, use `c(col1, col2)`.
 #' @param check Boolean, if `TRUE`, a check is made if the combination of columns is a unique key of the table.
-#' @param force Boolean, if `FALSE` (default), an error will be thrown if there is already a primary key
-#'   set for this table.
+#' @param force Boolean, if `FALSE` (default), an error will be thrown if there is already a primary key set for this table.
 #'   If `TRUE`, a potential old `pk` is deleted before setting a new one.
 #' @param autoincrement
 #'   `r lifecycle::badge("experimental")`
-#'   If `TRUE`, the  column specified in `columns` will be populated
-#'   automatically with a sequence of integers.
+#'   If `TRUE`, the column specified in `columns` will be populated automatically with a sequence of integers.
 #'
 #' @family primary key functions
 #'
@@ -62,6 +58,7 @@ dm_add_pk <- function(
   force = FALSE
 ) {
   check_dots_empty()
+  dm_local_error_call()
 
   check_not_zoomed(dm)
 
@@ -70,15 +67,15 @@ dm_add_pk <- function(
 
   check_required(columns)
   col_expr <- enexpr(columns)
-  col_name <- names(eval_select_indices(col_expr, colnames(table)))
+  # A key refers to existing columns by name.
+  # A renaming selection would store the new name, which is not a column of the table.
+  col_name <- names(eval_select_indices(col_expr, colnames(table), allow_rename = FALSE))
 
   if (autoincrement && length(col_name) > 1L) {
-    abort(
-      c(
-        "Composite primary keys cannot be autoincremented.",
-        "Provide only a single column name to `columns`."
-      )
-    )
+    cli::cli_abort(c(
+      "Composite primary keys cannot be autoincremented.",
+      "i" = "Provide only a single column name to {.arg columns}."
+    ))
   }
 
   if (check) {
@@ -131,6 +128,7 @@ dm_add_pk_impl <- function(dm, table, column, autoincrement, force) {
 #' @export
 dm_has_pk <- function(dm, table, ...) {
   check_dots_empty()
+  dm_local_error_call()
   check_not_zoomed(dm)
   table_name <- dm_tbl_name(dm, {{ table }})
   dm_has_pk_impl(dm, table_name)
@@ -153,6 +151,7 @@ dm_has_pk_impl <- function(dm, table) {
 #' @keywords internal
 dm_get_pk <- function(dm, table, ...) {
   check_dots_empty()
+  dm_local_error_call()
   check_not_zoomed(dm)
 
   deprecate_warn("0.2.1", "dm::dm_get_pk()", "dm::dm_get_all_pks()")
@@ -171,8 +170,7 @@ dm_get_pk_impl <- function(dm, table_name) {
 #' Get all primary keys of a [`dm`] object
 #'
 #' @description
-#' `dm_get_all_pks()` checks the `dm` object for primary keys and
-#' returns the tables and the respective primary key columns.
+#' `dm_get_all_pks()` checks the `dm` object for primary keys and returns the tables and the respective primary key columns.
 #'
 #' @family primary key functions
 #' @param table One or more table names, unquoted,
@@ -194,6 +192,7 @@ dm_get_pk_impl <- function(dm, table_name) {
 #'   dm_get_all_pks()
 dm_get_all_pks <- function(dm, table = NULL, ...) {
   check_dots_empty()
+  dm_local_error_call()
   check_not_zoomed(dm)
   table_expr <- enexpr(table) %||% src_tbls_impl(dm, quiet = TRUE)
   table_names <- eval_select_table(table_expr, set_names(src_tbls_impl(dm, quiet = TRUE)))
@@ -253,6 +252,7 @@ dm_get_all_pks_def_impl <- function(def, table = NULL) {
 #'   dm_rm_pk(airports) %>%
 #'   dm_draw()
 dm_rm_pk <- function(dm, table = NULL, columns = NULL, ..., fail_fk = NULL) {
+  dm_local_error_call()
   if (!is.null(fail_fk)) {
     lifecycle::deprecate_warn(
       "1.0.4",
@@ -333,9 +333,8 @@ dm_rm_pk_impl <- function(dm, table_name, columns, error_call = caller_env()) {
 #' @description
 #' `r lifecycle::badge("experimental")`
 #'
-#' `enum_pk_candidates()` checks for each column of a
-#' table if the column contains only unique values, and is thus
-#' a suitable candidate for a primary key of the table.
+#' `enum_pk_candidates()` checks for each column of a table if the column contains only unique values,
+#' and is thus a suitable candidate for a primary key of the table.
 #'
 #' @return A tibble with the following columns:
 #'   \describe{
@@ -345,11 +344,9 @@ dm_rm_pk_impl <- function(dm, table_name, columns, error_call = caller_env()) {
 #'   }
 #'
 #' @section Life cycle:
-#' These functions are marked "experimental" because we are not yet sure about
-#' the interface, in particular if we need both `dm_enum...()` and `enum...()`
-#' variants.
-#' Changing the interface later seems harmless because these functions are
-#' most likely used interactively.
+#' These functions are marked "experimental" because we are not yet sure about the interface,
+#' in particular if we need both `dm_enum...()` and `enum...()` variants.
+#' Changing the interface later seems harmless because these functions are most likely used interactively.
 #'
 #' @rdname dm_enum_pk_candidates
 #' @export
@@ -384,6 +381,7 @@ enum_pk_candidates <- function(table, ...) {
 #'   dm_enum_pk_candidates(airports)
 dm_enum_pk_candidates <- function(dm, table, ...) {
   check_dots_empty()
+  dm_local_error_call()
   check_not_zoomed(dm)
   # FIXME: with "direct" filter maybe no check necessary: but do we want to check
   # for tables retrieved with `tbl()` or with `dm_get_tables()[[table_name]]`
@@ -449,19 +447,25 @@ check_pk <- function(table, columns, max_value = MAX_COMMAS) {
 # Error -------------------------------------------------------------------
 
 abort_pk_not_defined <- function() {
-  cli::cli_abort("No primary keys to remove.", class = dm_error_full("pk_not_defined"))
+  cli::cli_abort(
+    "No primary keys to remove.",
+    class = dm_error_full("pk_not_defined"),
+    call = dm_error_call()
+  )
 }
 
 abort_key_set_force_false <- function(table) {
   cli::cli_abort(
     "Table {.field {table}} already has a primary key. Use {.code force = TRUE} to change the existing primary key.",
-    class = dm_error_full("key_set_force_false")
+    class = dm_error_full("key_set_force_false"),
+    call = dm_error_call()
   )
 }
 
 abort_first_rm_fks <- function(table, fk_tables) {
   cli::cli_abort(
     "{cli::qty(length(fk_tables))}There {?is/are} {?a foreign key/foreign keys} pointing from table{?s} {.field {fk_tables}} to table {.field {table}}. First remove those, or set {.code fail_fk = FALSE}.",
-    class = dm_error_full("first_rm_fks")
+    class = dm_error_full("first_rm_fks"),
+    call = dm_error_call()
   )
 }

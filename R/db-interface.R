@@ -5,25 +5,22 @@
 #' and a [`dm`] object as its second argument.
 #' The latter is copied to the former.
 #' The default is to create temporary tables, set `temporary = FALSE` to create permanent tables.
-#' Unless `set_key_constraints` is `FALSE`, primary key, foreign key, and unique constraints
-#' are set, and indexes for foreign keys are created, on all databases.
+#' Unless `set_key_constraints` is `FALSE`, primary key, foreign key,
+#' and unique constraints are set, and indexes for foreign keys are created, on all databases.
 #'
 #' @inheritParams dm_examine_constraints
 #'
 #' @param dest An object of class `"src"` or `"DBIConnection"`.
 #' @param dm A `dm` object.
 #' @inheritParams rlang::args_dots_empty
-#' @param set_key_constraints If `TRUE` will mirror
-#'   the primary, foreign, and unique key constraints
+#' @param set_key_constraints If `TRUE` will mirror the primary, foreign, and unique key constraints
 #'   and create indexes for foreign key constraints
 #'   for the primary and foreign keys in the `dm` object.
-#'   Set to `FALSE` if your data model currently does not satisfy
-#'   primary or foreign key constraints.
+#'   Set to `FALSE` if your data model currently does not satisfy primary or foreign key constraints.
 #' @param temporary If `TRUE`, only temporary tables will be created.
 #'   These tables will vanish when disconnecting from the database.
 #' @param schema Name of schema to copy the `dm` to.
-#'   If `schema` is provided, an error will be thrown if `temporary = FALSE` or
-#'   `table_names` is not `NULL`.
+#'   If `schema` is provided, an error will be thrown if `temporary = FALSE` or `table_names` is not `NULL`.
 #'
 #'   Not all DBMS are supported.
 #' @param table_names Desired names for the tables on `dest`; the names within the `dm` remain unchanged.
@@ -42,8 +39,7 @@
 #'   that result should be a vector of identifiers of the same length
 #'   as the original table names.
 #'
-#'   Use a variant of
-#'   `table_names = ~ DBI::SQL(paste0("schema_name", ".", .x))`
+#'   Use a variant of `table_names = ~ DBI::SQL(paste0("schema_name", ".", .x))`
 #'   to specify the same schema for all tables.
 #'   Use `table_names = identity` with `temporary = TRUE`
 #'   to avoid giving temporary tables unique names.
@@ -114,6 +110,7 @@ copy_dm_to <- function(
   }
 
   check_dots_empty()
+  dm_local_error_call()
 
   check_not_zoomed(dm)
 
@@ -298,7 +295,7 @@ db_append_table <- function(
           # Can't use dbAppendTable(): https://github.com/r-dbi/odbc/issues/480
           sql <- DBI::sqlAppendTable(con, remote_table_id, values, row.names = FALSE)
           if (length(autoinc) > 1L) {
-            abort("more than one autoincrement key in one table")
+            cli::cli_abort("More than one autoincrement key in one table.")
           }
           if (!is_empty(autoinc) && autoinc) {
             sql <- DBI::SQL(paste0(
@@ -334,7 +331,8 @@ db_append_table <- function(
 abort_copy_dm_to_table_names <- function() {
   cli::cli_abort(
     "{.arg table_names} must have names that are the same as the table names in {.arg dm}.",
-    class = dm_error_full("copy_dm_to_table_names")
+    class = dm_error_full("copy_dm_to_table_names"),
+    call = dm_error_call()
   )
 }
 
@@ -344,6 +342,7 @@ abort_copy_dm_to_table_names_duplicated <- function(problem) {
       "{.arg table_names} must be unique.",
       i = "Duplicate: {.code {problem}}"
     ),
-    class = dm_error_full("copy_dm_to_table_names_duplicated")
+    class = dm_error_full("copy_dm_to_table_names_duplicated"),
+    call = dm_error_call()
   )
 }

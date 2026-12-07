@@ -53,11 +53,9 @@ The outcome of the join operation determines the value of the \code{why} column 
 }
 \section{Life cycle}{
 
-These functions are marked "experimental" because we are not yet sure about
-the interface, in particular if we need both \code{dm_enum...()} and \code{enum...()}
-variants.
-Changing the interface later seems harmless because these functions are
-most likely used interactively.
+These functions are marked "experimental" because we are not yet sure about the interface,
+in particular if we need both \code{dm_enum...()} and \code{enum...()} variants.
+Changing the interface later seems harmless because these functions are most likely used interactively.
 }
 
 \examples{
@@ -71,9 +69,9 @@ dm_nycflights13() \%>\%
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other foreign key functions: 
-\code{\link{dm_add_fk}()},
-\code{\link{dm_get_all_fks}()},
-\code{\link{dm_rm_fk}()}
+Other foreign key functions:
+\code{\link[=dm_add_fk]{dm_add_fk()}},
+\code{\link[=dm_get_all_fks]{dm_get_all_fks()}},
+\code{\link[=dm_rm_fk]{dm_rm_fk()}}
 }
 \concept{foreign key functions}

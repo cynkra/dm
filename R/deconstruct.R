@@ -54,7 +54,8 @@ new_keyed_tbl <- function(
   uks = NULL,
   fks_in = NULL,
   fks_out = NULL,
-  uuid = NULL
+  uuid = NULL,
+  zoom2 = NULL
 ) {
   check_dots_empty()
 
@@ -68,13 +69,19 @@ new_keyed_tbl <- function(
   }
 
   class(x) <- unique(c("dm_keyed_tbl", class(x)))
-  attr(x, "dm_key_info") <- list(
+  dm_key_info <- list(
     pk = pk,
     uks = uks,
     fks_in = fks_in,
     fks_out = fks_out,
     uuid = uuid
   )
+
+  if (!is.null(zoom2)) {
+    dm_key_info$zoom2 <- zoom2
+  }
+
+  attr(x, "dm_key_info") <- dm_key_info
 
   x
 }
@@ -85,7 +92,8 @@ new_keyed_tbl_from_keys_info <- function(tbl, keys_info) {
     pk = keys_info$pk,
     fks_in = keys_info$fks_in,
     fks_out = keys_info$fks_out,
-    uuid = keys_info$uuid
+    uuid = keys_info$uuid,
+    zoom2 = keys_info$zoom2
   )
 }
 
@@ -119,8 +127,8 @@ tbl_sum.dm_keyed_tbl <- function(x, ...) {
 
 #' @title Remove `"dm_keyed_tbl"` class
 #'
-#' @return If entered table has `"dm_keyed_tbl"` class, it will be removed. All
-#' other classes will be preserved.
+#' @return If entered table has `"dm_keyed_tbl"` class, it will be removed.
+#' All other classes will be preserved.
 #'
 #' @examples
 #' dm <- dm_nycflights13()
@@ -301,17 +309,23 @@ keyed_by <- function(x, y) {
   fks_df <- fks_df_from_keys_info(list(x = x, y = y))
 
   if (nrow(fks_df) == 0) {
-    abort("Can't infer `by`: foreign key information lost?")
+    cli::cli_abort("Can't infer {.arg by}: foreign key information lost?", call = dm_error_call())
   }
 
   stopifnot(map_int(fks_df$fks, NROW) > 0)
 
   if (nrow(fks_df) > 1) {
-    abort("Can't infer `by`: foreign key available in both directions")
+    cli::cli_abort(
+      "Can't infer {.arg by}: foreign key available in both directions.",
+      call = dm_error_call()
+    )
   }
 
   if (nrow(fks_df$fks[[1]]) > 1) {
-    abort("Can't infer `by`: multiple foreign keys available")
+    cli::cli_abort(
+      "Can't infer {.arg by}: multiple foreign keys available.",
+      call = dm_error_call()
+    )
   }
 
   fk <- fks_df$fks[[1]][1, ]

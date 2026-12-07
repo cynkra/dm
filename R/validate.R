@@ -1,12 +1,28 @@
 # Run at installation time
 boilerplate <- new_dm_def()
 
+# Shared by `dm_validate()` and the constructors that check their inputs,
+# so that both agree on what a table is.
+is_table <- function(x) {
+  inherits(x, "data.frame") || inherits(x, "tbl_sql")
+}
+
+# `new_dm()` is documented as unchecked and builds a dm from anything,
+# which then fails later with an unrelated error.
+# The checking constructors call this first.
+check_tables <- function(tables, names = names2(tables)) {
+  bad <- which(!map_lgl(unname(tables), is_table))
+  if (length(bad) > 0) {
+    abort_not_a_table(names[bad], map_chr(tables[bad], ~ class(.x)[[1]]))
+  }
+  invisible(tables)
+}
+
 #' Validator
 #'
 #' `dm_validate()` checks the internal consistency of a `dm` object.
 #'
-#' In theory, with the exception of [new_dm()], all `dm` objects
-#' created or modified by functions in this package should be valid,
+#' In theory, with the exception of [new_dm()], all `dm` objects created or modified by functions in this package should be valid,
 #' and this function should not be needed.
 #' Please file an issue if any dm operation creates an invalid object.
 #'
@@ -22,6 +38,7 @@ boilerplate <- new_dm_def()
 #' try(dm_validate(bad_dm))
 #' @autoglobal
 dm_validate <- function(x) {
+  dm_local_error_call()
   check_dm(x)
 
   if (!identical(names(unclass(x)), "def")) {
@@ -37,7 +54,7 @@ dm_validate <- function(x) {
 
   check_df_structure(def, boilerplate, "dm definition")
 
-  if (!all(map_lgl(def$data, ~ inherits(., "data.frame") || inherits(., "tbl_sql")))) {
+  if (!all(map_lgl(def$data, is_table))) {
     abort_dm_invalid(
       "Not all entries in `def$data` are of class `data.frame` or `tbl_dbi`. Check `dm_get_tables()`."
     )
@@ -205,6 +222,7 @@ check_no_nulls_col <- function(x, where) {
 abort_dm_invalid <- function(why) {
   cli::cli_abort(
     "This {.cls dm} is invalid, reason: {why}",
-    class = dm_error_full("dm_invalid")
+    class = dm_error_full("dm_invalid"),
+    call = dm_error_call()
   )
 }

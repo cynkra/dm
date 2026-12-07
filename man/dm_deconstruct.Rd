@@ -13,8 +13,7 @@ dm_deconstruct(dm, dm_name = NULL)
 by default the expression passed to this function.}
 }
 \value{
-This function is called for its side effect of printing
-generated code.
+This function is called for its side effect of printing generated code.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -36,9 +35,7 @@ planes <- pull_tbl(dm, "planes", keyed = TRUE)
 weather <- pull_tbl(dm, "weather", keyed = TRUE)
 by_origin <-
   flights \%>\%
-  group_by(origin) \%>\%
-  summarize(mean_arr_delay = mean(arr_delay, na.rm = TRUE)) \%>\%
-  ungroup()
+  summarize(.by = origin, mean_arr_delay = mean(arr_delay, na.rm = TRUE))
 
 by_origin
 dm(airlines, airports, flights, planes, weather, by_origin) \%>\%

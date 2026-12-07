@@ -171,3 +171,32 @@ test_that("dm_mutate_tbl() works", {
       )
   )
 })
+
+test_that("dm_mutate_tbl() reports invalid input with informative errors (#859)", {
+  my_dm <- dm(
+    a = tibble(x = 1:2, y = letters[1:2]),
+    b = tibble(z = 1)
+  )
+
+  expect_snapshot(error = TRUE, {
+    dm_mutate_tbl(my_dm, tibble(x = 1L, y = "a"))
+    dm_mutate_tbl(my_dm, a = tibble(x = 1L, y = "a"), tibble(z = 2))
+    dm_mutate_tbl(my_dm, c = tibble(z = 2), a = tibble(x = 1L, y = "a"), e = tibble(z = 3))
+    dm_mutate_tbl(my_dm, a = tibble(x = 1L, y = "a", foo = 1))
+    dm_mutate_tbl(my_dm, a = tibble(y = "a", x = 1L))
+    dm_mutate_tbl(my_dm, b = tibble(z = 2), a = tibble(x = 1L))
+  })
+
+  expect_dm_error(
+    dm_mutate_tbl(my_dm, tibble(z = 2)),
+    "only_named_args"
+  )
+  expect_dm_error(
+    dm_mutate_tbl(my_dm, c = tibble(z = 2)),
+    "table_not_in_dm"
+  )
+  expect_dm_error(
+    dm_mutate_tbl(my_dm, b = tibble(zz = 2)),
+    "tbl_colnames_changed"
+  )
+})

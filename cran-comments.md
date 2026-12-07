@@ -1,5 +1,7 @@
-dm 1.0.12
+dm 1.1.2
 
 ## Cran Repository Policy
 
-- [x] Reviewed CRP last edited 2024-08-27.
+- [x] Reviewed CRP last edited 2026-04-21.
+
+See changes at https://github.com/eddelbuettel/crp/compare/master@%7B2026-02-20%7D...master@%7B2026-04-21%7D

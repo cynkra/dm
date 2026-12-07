@@ -13,9 +13,8 @@
 #' @examplesIf rlang::is_installed("nycflights13")
 #' zoomed <- dm_nycflights13() %>%
 #'   dm_zoom_to(flights) %>%
-#'   group_by(month) %>%
 #'   arrange(desc(day)) %>%
-#'   summarize(avg_air_time = mean(air_time, na.rm = TRUE))
+#'   summarize(.by = month, avg_air_time = mean(air_time, na.rm = TRUE))
 #' zoomed
 #' dm_insert_zoomed(zoomed, new_tbl_name = "avg_air_time_per_month")
 NULL
@@ -285,7 +284,8 @@ slice.dm <- function(.data, ..., .by = NULL, .preserve = FALSE) {
 }
 
 #' @rdname dplyr_table_manipulation
-#' @param .keep_pk For `slice.dm_zoomed`: Logical, if `TRUE`, the primary key will be retained during this transformation. If `FALSE`, it will be dropped.
+#' @param .keep_pk For `slice.dm_zoomed`: Logical, if `TRUE`, the primary key will be retained during this transformation.
+#' If `FALSE`, it will be dropped.
 #' By default, the value is `NULL`, which causes the function to issue a message in case a primary key is available for the zoomed table.
 #' This argument is specific for the `slice.dm_zoomed()` method.
 #' @export
@@ -431,10 +431,16 @@ summarise.dm <- function(.data, ..., .by = NULL, .groups = NULL) {
 #' @export
 summarise.dm_zoomed <- function(.data, ..., .by = NULL, .groups = NULL) {
   tbl <- tbl_zoomed(.data)
-  # groups are "selected"; key tracking will continue for them
-  # #663: user responsibility: if group columns are manipulated, they are still tracked
-  groups <- set_names(map_chr(groups(tbl), as_string))
-  summarized_tbl <- summarize(tbl, ..., .by = {{ .by }}, .groups = .groups)
+  by <- enquo(.by)
+  if (!quo_is_null(by)) {
+    by_loc <- tidyselect::eval_select(by, data = tbl)
+    groups <- set_names(names(by_loc))
+  } else {
+    # groups are "selected"; key tracking will continue for them
+    # #663: user responsibility: if group columns are manipulated, they are still tracked
+    groups <- set_names(map_chr(groups(tbl), as_string))
+  }
+  summarized_tbl <- summarize(tbl, ..., .by = !!by, .groups = .groups)
   new_tracked_cols_zoom <- new_tracked_cols(.data, groups)
   replace_zoomed_tbl(.data, summarized_tbl, new_tracked_cols_zoom)
 }
@@ -446,19 +452,26 @@ summarise.dm_keyed_tbl <- function(.data, ..., .by = NULL, .groups = NULL) {
   keys_info <- keyed_get_info(.data)
   tbl <- unclass_keyed_tbl(.data)
 
-  new_pk <- group_vars(.data)
+  by <- enquo(.by)
+  if (!quo_is_null(by)) {
+    by_loc <- tidyselect::eval_select(by, data = tbl)
+    new_pk <- names(by_loc)
+  } else {
+    new_pk <- group_vars(.data)
+  }
   if (length(new_pk) == 0) {
     new_pk <- NULL
   }
 
-  summarised_tbl <- summarise(tbl, ..., .by = {{ .by }}, .groups = .groups)
+  summarised_tbl <- summarise(tbl, ..., .by = !!by, .groups = .groups)
 
   # FIXME: Add original FKs for the remaining columns
   # (subsets of the grouped columns), use new UUID
   new_keyed_tbl(
     summarised_tbl,
     pk = new_pk,
-    uuid = keys_info$uuid
+    uuid = keys_info$uuid,
+    zoom2 = keys_info$zoom2
   )
 }
 
@@ -492,7 +505,8 @@ reframe.dm_keyed_tbl <- function(.data, ..., .by = NULL) {
   # so the primary key is not preserved
   new_keyed_tbl(
     reframed_tbl,
-    uuid = keys_info$uuid
+    uuid = keys_info$uuid,
+    zoom2 = keys_info$zoom2
   )
 }
 
@@ -555,7 +569,8 @@ count.dm_keyed_tbl <- function(
   counted_tbl <- count(tbl, ..., wt = {{ wt }}, sort = sort, name = name, .drop = .drop)
   new_keyed_tbl(
     counted_tbl,
-    uuid = keys_info$uuid
+    uuid = keys_info$uuid,
+    zoom2 = keys_info$zoom2
   )
 }
 
@@ -589,7 +604,8 @@ tally.dm_keyed_tbl <- function(x, wt = NULL, sort = FALSE, name = NULL) {
   tallied_tbl <- tally(tbl, wt = {{ wt }}, sort = sort, name = name)
   new_keyed_tbl(
     tallied_tbl,
-    uuid = keys_info$uuid
+    uuid = keys_info$uuid,
+    zoom2 = keys_info$zoom2
   )
 }
 
@@ -619,13 +635,17 @@ compute.dm_zoomed <- function(x, ...) {
 #'
 #' Use these methods without the '.dm_zoomed' suffix (see examples).
 #' @name dplyr_join
-#' @param x,y tbls to join. `x` is the `dm_zoomed` and `y` is another table in the `dm`.
-#' @param by If left `NULL` (default), the join will be performed by via the foreign key relation that exists between the originally zoomed table (now `x`)
+#' @param x,y tbls to join.
+#'   `x` is the `dm_zoomed` and `y` is another table in the `dm`.
+#' @param by If left `NULL` (default),
+#' the join will be performed by via the foreign key relation that exists between the originally zoomed table (now `x`)
 #' and the other table (`y`).
 #' If you provide a value (for the syntax see [`dplyr::join`]), you can also join tables that are not connected in the `dm`.
 #' @param copy Disabled, since all tables in a `dm` are by definition on the same `src`.
-#' @param suffix Disabled, since columns are disambiguated automatically if necessary, changing the column names to `table_name.column_name`.
-#' @param select Select a subset of the \strong{RHS-table}'s columns, the syntax being `select = c(col_1, col_2, col_3)` (unquoted or quoted).
+#' @param suffix Disabled, since columns are disambiguated automatically if necessary,
+#'   changing the column names to `table_name.column_name`.
+#' @param select Select a subset of the \strong{RHS-table}'s columns,
+#' the syntax being `select = c(col_1, col_2, col_3)` (unquoted or quoted).
 #' This argument is specific for the `join`-methods for `dm_zoomed`.
 #' The table's `by` column(s) are automatically added if missing in the selection.
 #' @param ... see [`dplyr::join`]
@@ -640,6 +660,22 @@ compute.dm_zoomed <- function(x, ...) {
 #'   semi_join(airlines, by = "name")
 NULL
 
+# `na_matches` has no one right default.
+# `dplyr::*_join()` on a data frame matches `NA` to `NA`,
+# and `dbplyr::*_join()` on a lazy table does not,
+# because the `IS NOT DISTINCT FROM` that `"na"` compiles to
+# is not a condition every database can join on --
+# Postgres refuses to plan a `FULL JOIN` with it at all.
+# `NULL` therefore means "whatever this table's own backend does",
+# so a join through a `dm` renders the same as the same join written directly.
+resolve_na_matches <- function(na_matches, tbl) {
+  if (!is.null(na_matches)) {
+    return(na_matches)
+  }
+
+  if (inherits(tbl, "tbl_lazy")) "never" else "na"
+}
+
 #' @export
 left_join.dm <- function(
   x,
@@ -649,7 +685,7 @@ left_join.dm <- function(
   suffix = c(".x", ".y"),
   ...,
   keep = NULL,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   unmatched = "drop",
   relationship = NULL
@@ -667,7 +703,7 @@ left_join.dm_zoomed <- function(
   suffix = NULL,
   ...,
   keep = NULL,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   unmatched = "drop",
   relationship = NULL,
@@ -682,7 +718,7 @@ left_join.dm_zoomed <- function(
     copy = FALSE,
     ...,
     keep = keep,
-    na_matches = na_matches,
+    na_matches = resolve_na_matches(na_matches, join_data$x_tbl),
     multiple = multiple,
     unmatched = unmatched,
     relationship = relationship
@@ -700,7 +736,7 @@ left_join.dm_keyed_tbl <- function(
   suffix = NULL,
   ...,
   keep = FALSE,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   unmatched = "drop",
   relationship = NULL
@@ -717,7 +753,7 @@ left_join.dm_keyed_tbl <- function(
     copy = copy,
     suffix = join_spec$suffix,
     keep = keep,
-    na_matches = na_matches,
+    na_matches = resolve_na_matches(na_matches, join_spec$x_tbl),
     multiple = multiple,
     unmatched = unmatched,
     relationship = relationship,
@@ -729,7 +765,8 @@ left_join.dm_keyed_tbl <- function(
     pk = join_spec$new_pk,
     fks_in = join_spec$new_fks_in,
     fks_out = join_spec$new_fks_out,
-    uuid = join_spec$new_uuid
+    uuid = join_spec$new_uuid,
+    zoom2 = keyed_get_info(x)$zoom2
   )
 }
 
@@ -742,7 +779,7 @@ inner_join.dm <- function(
   suffix = c(".x", ".y"),
   ...,
   keep = NULL,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   unmatched = "drop",
   relationship = NULL
@@ -760,7 +797,7 @@ inner_join.dm_zoomed <- function(
   suffix = NULL,
   ...,
   keep = NULL,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   unmatched = "drop",
   relationship = NULL,
@@ -775,7 +812,7 @@ inner_join.dm_zoomed <- function(
     copy = FALSE,
     ...,
     keep = keep,
-    na_matches = na_matches,
+    na_matches = resolve_na_matches(na_matches, join_data$x_tbl),
     multiple = multiple,
     unmatched = unmatched,
     relationship = relationship
@@ -793,7 +830,7 @@ inner_join.dm_keyed_tbl <- function(
   suffix = NULL,
   ...,
   keep = FALSE,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   unmatched = "drop",
   relationship = NULL
@@ -810,7 +847,7 @@ inner_join.dm_keyed_tbl <- function(
     copy = copy,
     suffix = join_spec$suffix,
     keep = keep,
-    na_matches = na_matches,
+    na_matches = resolve_na_matches(na_matches, join_spec$x_tbl),
     multiple = multiple,
     unmatched = unmatched,
     relationship = relationship,
@@ -822,7 +859,8 @@ inner_join.dm_keyed_tbl <- function(
     pk = join_spec$new_pk,
     fks_in = join_spec$new_fks_in,
     fks_out = join_spec$new_fks_out,
-    uuid = join_spec$new_uuid
+    uuid = join_spec$new_uuid,
+    zoom2 = keyed_get_info(x)$zoom2
   )
 }
 
@@ -835,7 +873,7 @@ full_join.dm <- function(
   suffix = c(".x", ".y"),
   ...,
   keep = NULL,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   relationship = NULL
 ) {
@@ -852,7 +890,7 @@ full_join.dm_zoomed <- function(
   suffix = NULL,
   ...,
   keep = NULL,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   relationship = NULL,
   select = NULL
@@ -866,7 +904,7 @@ full_join.dm_zoomed <- function(
     copy = FALSE,
     ...,
     keep = keep,
-    na_matches = na_matches,
+    na_matches = resolve_na_matches(na_matches, join_data$x_tbl),
     multiple = multiple,
     relationship = relationship
   )
@@ -883,7 +921,7 @@ full_join.dm_keyed_tbl <- function(
   suffix = NULL,
   ...,
   keep = FALSE,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   relationship = NULL
 ) {
@@ -899,7 +937,7 @@ full_join.dm_keyed_tbl <- function(
     copy = copy,
     suffix = join_spec$suffix,
     keep = keep,
-    na_matches = na_matches,
+    na_matches = resolve_na_matches(na_matches, join_spec$x_tbl),
     multiple = multiple,
     relationship = relationship,
     ...
@@ -910,7 +948,8 @@ full_join.dm_keyed_tbl <- function(
     pk = join_spec$new_pk,
     fks_in = join_spec$new_fks_in,
     fks_out = join_spec$new_fks_out,
-    uuid = join_spec$new_uuid
+    uuid = join_spec$new_uuid,
+    zoom2 = keyed_get_info(x)$zoom2
   )
 }
 
@@ -923,7 +962,7 @@ right_join.dm <- function(
   suffix = c(".x", ".y"),
   ...,
   keep = NULL,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   unmatched = "drop",
   relationship = NULL
@@ -941,7 +980,7 @@ right_join.dm_zoomed <- function(
   suffix = NULL,
   ...,
   keep = NULL,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   unmatched = "drop",
   relationship = NULL,
@@ -956,7 +995,7 @@ right_join.dm_zoomed <- function(
     copy = FALSE,
     ...,
     keep = keep,
-    na_matches = na_matches,
+    na_matches = resolve_na_matches(na_matches, join_data$x_tbl),
     multiple = multiple,
     unmatched = unmatched,
     relationship = relationship
@@ -974,7 +1013,7 @@ right_join.dm_keyed_tbl <- function(
   suffix = NULL,
   ...,
   keep = FALSE,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   multiple = "all",
   unmatched = "drop",
   relationship = NULL
@@ -991,7 +1030,7 @@ right_join.dm_keyed_tbl <- function(
     copy = copy,
     suffix = join_spec$suffix,
     keep = keep,
-    na_matches = na_matches,
+    na_matches = resolve_na_matches(na_matches, join_spec$x_tbl),
     multiple = multiple,
     unmatched = unmatched,
     relationship = relationship,
@@ -1003,12 +1042,13 @@ right_join.dm_keyed_tbl <- function(
     pk = join_spec$new_pk,
     fks_in = join_spec$new_fks_in,
     fks_out = join_spec$new_fks_out,
-    uuid = join_spec$new_uuid
+    uuid = join_spec$new_uuid,
+    zoom2 = keyed_get_info(x)$zoom2
   )
 }
 
 #' @export
-semi_join.dm <- function(x, y, by = NULL, copy = FALSE, ..., na_matches = c("na", "never")) {
+semi_join.dm <- function(x, y, by = NULL, copy = FALSE, ..., na_matches = NULL) {
   check_zoomed(x)
 }
 
@@ -1020,7 +1060,7 @@ semi_join.dm_zoomed <- function(
   by = NULL,
   copy = NULL,
   ...,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   suffix = NULL,
   select = NULL
 ) {
@@ -1032,7 +1072,7 @@ semi_join.dm_zoomed <- function(
     join_data$by,
     copy = FALSE,
     ...,
-    na_matches = na_matches
+    na_matches = resolve_na_matches(na_matches, join_data$x_tbl)
   )
   replace_zoomed_tbl(x, joined_tbl, join_data$new_col_names)
 }
@@ -1045,7 +1085,7 @@ semi_join.dm_keyed_tbl <- function(
   by = NULL,
   copy = NULL,
   ...,
-  na_matches = c("na", "never")
+  na_matches = NULL
 ) {
   if (!is_dm_keyed_tbl(y)) {
     return(NextMethod())
@@ -1067,7 +1107,7 @@ semi_join.dm_keyed_tbl <- function(
 }
 
 #' @export
-anti_join.dm <- function(x, y, by = NULL, copy = FALSE, ..., na_matches = c("na", "never")) {
+anti_join.dm <- function(x, y, by = NULL, copy = FALSE, ..., na_matches = NULL) {
   check_zoomed(x)
 }
 
@@ -1079,7 +1119,7 @@ anti_join.dm_zoomed <- function(
   by = NULL,
   copy = NULL,
   ...,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   suffix = NULL,
   select = NULL
 ) {
@@ -1091,7 +1131,7 @@ anti_join.dm_zoomed <- function(
     join_data$by,
     copy = FALSE,
     ...,
-    na_matches = na_matches
+    na_matches = resolve_na_matches(na_matches, join_data$x_tbl)
   )
   replace_zoomed_tbl(x, joined_tbl, join_data$new_col_names)
 }
@@ -1104,7 +1144,7 @@ anti_join.dm_keyed_tbl <- function(
   by = NULL,
   copy = NULL,
   ...,
-  na_matches = c("na", "never")
+  na_matches = NULL
 ) {
   if (!is_dm_keyed_tbl(y)) {
     return(NextMethod())
@@ -1134,7 +1174,7 @@ nest_join.dm <- function(
   keep = NULL,
   name = NULL,
   ...,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   unmatched = "drop"
 ) {
   check_zoomed(x)
@@ -1151,7 +1191,7 @@ nest_join.dm_zoomed <- function(
   keep = NULL,
   name = NULL,
   ...,
-  na_matches = c("na", "never"),
+  na_matches = NULL,
   unmatched = "drop"
 ) {
   y_name <- as_string(enexpr(y))
@@ -1198,7 +1238,8 @@ cross_join.dm_keyed_tbl <- function(x, y, ..., copy = NULL, suffix = c(".x", ".y
 
   new_keyed_tbl(
     joined_tbl,
-    uuid = keyed_get_info(x)$uuid
+    uuid = keyed_get_info(x)$uuid,
+    zoom2 = keyed_get_info(x)$zoom2
   )
 }
 

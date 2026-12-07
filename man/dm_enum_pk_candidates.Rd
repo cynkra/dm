@@ -27,20 +27,17 @@ A tibble with the following columns:
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-\code{enum_pk_candidates()} checks for each column of a
-table if the column contains only unique values, and is thus
-a suitable candidate for a primary key of the table.
+\code{enum_pk_candidates()} checks for each column of a table if the column contains only unique values,
+and is thus a suitable candidate for a primary key of the table.
 
 \code{dm_enum_pk_candidates()} performs these checks
 for a table in a \link{dm} object.
 }
 \section{Life cycle}{
 
-These functions are marked "experimental" because we are not yet sure about
-the interface, in particular if we need both \code{dm_enum...()} and \code{enum...()}
-variants.
-Changing the interface later seems harmless because these functions are
-most likely used interactively.
+These functions are marked "experimental" because we are not yet sure about the interface,
+in particular if we need both \code{dm_enum...()} and \code{enum...()} variants.
+Changing the interface later seems harmless because these functions are most likely used interactively.
 }
 
 \examples{
@@ -55,13 +52,13 @@ dm_nycflights13() \%>\%
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other primary key functions: 
-\code{\link{dm_add_pk}()},
-\code{\link{dm_add_uk}()},
-\code{\link{dm_get_all_pks}()},
-\code{\link{dm_get_all_uks}()},
-\code{\link{dm_has_pk}()},
-\code{\link{dm_rm_pk}()},
-\code{\link{dm_rm_uk}()}
+Other primary key functions:
+\code{\link[=dm_add_pk]{dm_add_pk()}},
+\code{\link[=dm_add_uk]{dm_add_uk()}},
+\code{\link[=dm_get_all_pks]{dm_get_all_pks()}},
+\code{\link[=dm_get_all_uks]{dm_get_all_uks()}},
+\code{\link[=dm_has_pk]{dm_has_pk()}},
+\code{\link[=dm_rm_pk]{dm_rm_pk()}},
+\code{\link[=dm_rm_uk]{dm_rm_uk()}}
 }
 \concept{primary key functions}

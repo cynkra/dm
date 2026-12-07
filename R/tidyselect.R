@@ -36,8 +36,25 @@ eval_select_both <- function(quo, names, error_call = caller_env()) {
   list(indices = indices, names = names)
 }
 
-eval_select_indices <- function(quo, names, unique = TRUE, error_call = caller_env()) {
+eval_select_indices <- function(
+  quo,
+  names,
+  unique = TRUE,
+  allow_rename = TRUE,
+  error_call = caller_env()
+) {
   pos <- tidyselect::eval_select(quo, set_names(names), error_call = error_call)
+
+  # tidyselect rejects every named selection, also one that keeps the name as in `c(a = a)`.
+  # Only a selection that changes a name is evaluated again, to raise the standard error.
+  if (!allow_rename && !identical(names(pos), names[pos])) {
+    tidyselect::eval_select(
+      quo,
+      set_names(names),
+      allow_rename = FALSE,
+      error_call = error_call
+    )
+  }
 
   if (unique) {
     # Called for side effects.

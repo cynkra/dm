@@ -1,8 +1,8 @@
 #' Mark table for manipulation
 #'
 #' @description
-#' Zooming to a table of a [`dm`] allows for the use of many `dplyr`-verbs directly on this table, while retaining the
-#' context of the `dm` object.
+#' Zooming to a table of a [`dm`] allows for the use of many `dplyr`-verbs directly on this table,
+#' while retaining the context of the `dm` object.
 #'
 #' `dm_zoom_to()` zooms to the given table.
 #'
@@ -24,11 +24,11 @@
 #' when using `dm_insert_zoomed()` or `dm_update_zoomed()`.
 #'
 #' Functions from `dplyr` that are supported for a `dm_zoomed`: [group_by()], [summarise()], [mutate()],
-#' [transmute()], [filter()], [select()], [rename()] and [ungroup()].
+#' [transmute()], [`filter()`][dplyr::filter()], [select()], [rename()] and [ungroup()].
 #' You can use these functions just like you would
 #' with a normal table.
 #'
-#' Calling [filter()] on a zoomed `dm` is different from calling [dm_filter()]:
+#' Calling [`filter()`][dplyr::filter()] on a zoomed `dm` is different from calling [dm_filter()]:
 #' only with the latter, the filter expression is added to the list of table filters stored in the dm.
 #'
 #' Furthermore, different `join()`-variants from \pkg{dplyr} are also supported,
@@ -74,6 +74,7 @@
 #' flights_zoomed_transformed %>%
 #'   dm_discard_zoomed()
 dm_zoom_to <- function(dm, table) {
+  dm_local_error_call()
   check_not_zoomed(dm)
   # for now only one table can be zoomed on
   zoom <- dm_tbl_name(dm, {{ table }})
@@ -101,6 +102,7 @@ is_zoomed <- function(dm) {
 #'
 #' @export
 dm_insert_zoomed <- function(dm, new_tbl_name = NULL, repair = "unique", quiet = FALSE) {
+  dm_local_error_call()
   check_zoomed(dm)
   if (is_null(enexpr(new_tbl_name))) {
     new_tbl_name_chr <- orig_name_zoomed(dm)
@@ -175,6 +177,7 @@ dm_insert_zoomed <- function(dm, new_tbl_name = NULL, repair = "unique", quiet =
 #' @rdname dm_zoom_to
 #' @export
 dm_update_zoomed <- function(dm) {
+  dm_local_error_call()
   check_zoomed(dm)
 
   def <- dm_get_def(dm)
@@ -213,6 +216,8 @@ dm_update_zoomed <- function(dm) {
 #' @export
 #' @autoglobal
 dm_discard_zoomed <- function(dm) {
+  dm_local_error_call()
+  check_dm(dm)
   if (!is_zoomed(dm)) {
     return(dm)
   }

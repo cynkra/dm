@@ -3,8 +3,7 @@
 #' A wrapper around [tidyr::unnest()] that extracts its data from a JSON column.
 #' The inverse of [json_nest()].
 #'
-#' @param data A data frame, a data frame extension (e.g. a tibble), or  a lazy
-#'   data frame (e.g. from dbplyr or dtplyr).
+#' @param data A data frame, a data frame extension (e.g. a tibble), or a lazy data frame (e.g. from dbplyr or dtplyr).
 #' @inheritParams rlang::args_dots_used
 #' @inheritParams tidyr::unnest
 #'
@@ -30,7 +29,7 @@ json_unnest.data.frame <- function(
   names_repair = "check_unique"
 ) {
   if (missing(cols)) {
-    abort("The `cols` argument must be provided")
+    cli::cli_abort("The {.arg cols} argument must be provided.")
   }
   data %>%
     mutate(across({{ cols }}, ~ map(., ~ jsonlite::fromJSON(.) %>% as_tibble()))) %>%

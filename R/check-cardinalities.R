@@ -6,8 +6,7 @@
 #' 1. Are the rows in `y` a subset of the rows in `x`?
 #' 1. Does the relation between `x` and `y` meet the cardinality requirements?
 #'     One row from `x` must correspond to the requested number of rows in `y`,
-#'     e.g. `_0_1` means that there must be zero or one rows in `y` for each
-#'     row in `x`.
+#'     e.g. `_0_1` means that there must be zero or one rows in `y` for each row in `x`.
 #'
 #' `examine_cardinality()` also checks the first two points and subsequently determines the type of cardinality.
 #'
@@ -16,47 +15,38 @@
 #'
 #' @details
 #' All cardinality functions accept a parent and a child table (`x` and `y`).
-#' All rows in `x` must be unique, and all rows in `y` must be a subset of the
-#' rows in `x`.
+#' All rows in `x` must be unique, and all rows in `y` must be a subset of the rows in `x`.
 #' The `x_select` and `y_select` arguments allow restricting the check
 #' to a set of key columns without affecting the return value.
 #' If given, both arguments must refer to the same number of key columns.
 #'
 #' The cardinality specifications "0_n", "1_n", "0_1", "1_1" refer to the expected relation that the child table has with the parent table.
-#' "0", "1" and "n" refer to the occurrences of value combinations
-#' in `y` that correspond to each combination in the
-#' columns of the parent table.
+#' "0", "1" and "n" refer to the occurrences of value combinations in `y`
+#' that correspond to each combination in the columns of the parent table.
 #' "n" means "more than one" in this context, with no upper limit.
 #'
 # FIXME: Should/do we check that there is at least one with 0, 1 or 2 matches?
-#' **"0_n"**: no restrictions, each row in `x` has at least 0 and at most
-#' n corresponding occurrences in `y`.
+#' **"0_n"**: no restrictions, each row in `x` has at least 0 and at most n corresponding occurrences in `y`.
 #'
-#' **"1_n"**: each row in `x` has at least 1 and at most
-#' n corresponding occurrences in `y`.
+#' **"1_n"**: each row in `x` has at least 1 and at most n corresponding occurrences in `y`.
 #' This means that there is a "surjective" mapping from the child table
-#' to the parent table, i.e. each parent table row exists at least once in the
-#' child table.
+#' to the parent table, i.e. each parent table row exists at least once in the child table.
 #'
-#' **"0_1"**: each row in `x` has at least 0 and at most
-#' 1 corresponding occurrence in `y`.
+#' **"0_1"**: each row in `x` has at least 0 and at most 1 corresponding occurrence in `y`.
 #' This means that there is a "injective" mapping from the child table
-#' to the parent table, i.e. no combination of values in the
-#' parent table columns is addressed multiple times.
+#' to the parent table, i.e. no combination of values in the parent table columns is addressed multiple times.
 #' But not all parent table rows have to be referred to.
 #'
 #' **"1_1"**: each row in `x` occurs exactly once in `y`.
-#' This means that there is a "bijective" ("injective" AND "surjective") mapping
-#' between the child table and the parent table, i.e. the
-#' sets of rows are identical.
+#' This means that there is a "bijective" ("injective" AND "surjective") mapping between the child table and the parent table,
+#' i.e. the sets of rows are identical.
 #'
 #' Finally, `examine_cardinality()` tests for and returns the nature of the relationship
 #' (injective, surjective, bijective, or none of these)
 #' between the two given sets of columns.
 #' If either `x` is not unique or there are rows in `y` that are missing from `x`,
 #' the requirements for a cardinality test is not fulfilled.
-#' No error will be thrown, but
-#' the result will contain the information which prerequisite was violated.
+#' No error will be thrown, but the result will contain the information which prerequisite was violated.
 #' @param x Parent table, data frame or lazy table.
 #' @param y Child table, data frame or lazy table.
 #' @inheritParams rlang::args_dots_empty
@@ -95,6 +85,7 @@
 #' examine_cardinality(d1, d3, x_select = c(c = a))
 #' examine_cardinality(d1, d2)
 check_cardinality_0_n <- function(x, y, ..., x_select = NULL, y_select = NULL, by_position = NULL) {
+  dm_local_error_call()
   check_card_api(
     {{ x }},
     {{ y }},
@@ -117,6 +108,7 @@ check_cardinality_0_n_impl0 <- function(x, y, x_label, y_label) {
 #' @rdname examine_cardinality
 #' @export
 check_cardinality_1_n <- function(x, y, ..., x_select = NULL, y_select = NULL, by_position = NULL) {
+  dm_local_error_call()
   check_card_api(
     {{ x }},
     {{ y }},
@@ -139,6 +131,7 @@ check_cardinality_1_n_impl0 <- function(x, y, x_label, y_label) {
 #' @rdname examine_cardinality
 #' @export
 check_cardinality_1_1 <- function(x, y, ..., x_select = NULL, y_select = NULL, by_position = NULL) {
+  dm_local_error_call()
   check_card_api(
     {{ x }},
     {{ y }},
@@ -169,6 +162,7 @@ check_cardinality_1_1_impl0 <- function(x, y, x_label, y_label) {
 #' @rdname examine_cardinality
 #' @export
 check_cardinality_0_1 <- function(x, y, ..., x_select = NULL, y_select = NULL, by_position = NULL) {
+  dm_local_error_call()
   check_card_api(
     {{ x }},
     {{ y }},
@@ -253,6 +247,7 @@ check_card_api <- function(
   call = caller_env(),
   target = list
 ) {
+  dm_local_error_call(call)
   if (dots_n(...) >= 2) {
     name <- as.character(frame_call(call)[[1]] %||% "check_card_api")
     deprecate_warn(
@@ -311,8 +306,9 @@ check_card_api_impl <- function(
   if (!isTRUE(by_position)) {
     y_idx <- match(colnames(parent_table), colnames(child_table))
     if (anyNA(y_idx)) {
-      abort(
-        "`by_position = FALSE` or `by_position = NULL` require column names in `x` to match those in `y`."
+      cli::cli_abort(
+        "{.code by_position = FALSE} or {.code by_position = NULL} require column names in {.arg x} to match those in {.arg y}.",
+        call = dm_error_call()
       )
     }
 

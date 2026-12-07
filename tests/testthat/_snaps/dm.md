@@ -333,6 +333,46 @@
         dm::dm_add_fk(fact...6, dim_3_key, dim_3...9) %>%
         dm::dm_add_fk(fact...6, dim_4_key, dim_4...10)
 
+# as_dm() rejects non-list objects
+
+    Code
+      as_dm(1)
+    Condition
+      Error in `as_dm()`:
+      ! Can't coerce <numeric> to <dm>.
+
+# as_dm() and dm() reject elements that are not tables (#2197, #1248)
+
+    Code
+      as_dm(list(a = tibble(x = 1), b = 1, c = list(tibble(y = 1))))
+    Condition
+      Error in `as_dm()`:
+      ! All tables in a <dm> must be data frames or lazy tables.
+      x Element `b` is of class <numeric>.
+      x Element `c` is of class <list>.
+    Code
+      as_dm(list(tibble(x = 1), NULL))
+    Message
+      New names:
+      * `` -> `...1`
+      * `` -> `...2`
+    Condition
+      Error in `as_dm()`:
+      ! All tables in a <dm> must be data frames or lazy tables.
+      x Element `...2` is of class <NULL>.
+    Code
+      dm(a = tibble(x = 1), b = 1)
+    Condition
+      Error in `dm()`:
+      ! All tables in a <dm> must be data frames or lazy tables.
+      x Element `b` is of class <numeric>.
+    Code
+      dm(list(tibble(x = 1), tibble(y = 1)))
+    Condition
+      Error in `dm()`:
+      ! All tables in a <dm> must be data frames or lazy tables.
+      x Element `list(tibble(x = 1), tibble(y = 1))` is of class <list>.
+
 # 'compute.dm()' fails with `temporary = FALSE` (#2059)
 
     Code
@@ -340,6 +380,32 @@
     Condition
       Error in `compute()`:
       ! `compute.dm()` does not support `temporary = FALSE`.
+
+# `pull_tbl()` keyed=TRUE fails for zoomed dm
+
+    Code
+      dm_for_filter() %>% dm_zoom_to(tf_1) %>% pull_tbl(keyed = TRUE)
+    Condition
+      Error in `pull_tbl()`:
+      ! `keyed = TRUE` not supported for zoomed dm objects.
+
+# `pull_tbl()` supports embracing the table name (#1880)
+
+    Code
+      pull_wrapper(dm_for_filter())
+    Condition
+      Error in `pull_tbl()`:
+      ! Argument `table` is missing.
+    Code
+      pull_wrapper(dm_for_filter(), tf_0)
+    Condition
+      Error in `pull_tbl()`:
+      ! Table tf_0 not in <dm> object. Available table names: tf_1, tf_2, tf_3, tf_4, tf_5, and tf_6.
+    Code
+      pull_wrapper(dm_zoom_to(dm_for_filter(), tf_1), tf_2)
+    Condition
+      Error in `pull_tbl()`:
+      ! Table `tf_2` not zoomed, zoomed tables: `tf_1`.
 
 # output
 

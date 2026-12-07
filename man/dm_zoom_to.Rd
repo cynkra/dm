@@ -62,8 +62,8 @@ For \code{dm_zoom_to()}: A \code{dm_zoomed} object.
 For \code{dm_insert_zoomed()}, \code{dm_update_zoomed()} and \code{dm_discard_zoomed()}: A \code{dm} object.
 }
 \description{
-Zooming to a table of a \code{\link{dm}} allows for the use of many \code{dplyr}-verbs directly on this table, while retaining the
-context of the \code{dm} object.
+Zooming to a table of a \code{\link{dm}} allows for the use of many \code{dplyr}-verbs directly on this table,
+while retaining the context of the \code{dm} object.
 
 \code{dm_zoom_to()} zooms to the given table.
 
@@ -81,21 +81,21 @@ for a more detailed introduction.
 Whenever possible, the key relations of the original table are transferred to the resulting table
 when using \code{dm_insert_zoomed()} or \code{dm_update_zoomed()}.
 
-Functions from \code{dplyr} that are supported for a \code{dm_zoomed}: \code{\link[dplyr:group_by]{dplyr::group_by()}}, \code{\link[dplyr:summarise]{dplyr::summarise()}}, \code{\link[dplyr:mutate]{dplyr::mutate()}},
-\code{\link[dplyr:transmute]{dplyr::transmute()}}, \code{\link[dplyr:filter]{dplyr::filter()}}, \code{\link[dplyr:select]{dplyr::select()}}, \code{\link[dplyr:rename]{dplyr::rename()}} and \code{\link[dplyr:group_by]{dplyr::ungroup()}}.
+Functions from \code{dplyr} that are supported for a \code{dm_zoomed}: \code{\link[dplyr:group_by]{group_by()}}, \code{\link[dplyr:summarise]{summarise()}}, \code{\link[dplyr:mutate]{mutate()}},
+\code{\link[dplyr:transmute]{transmute()}}, \code{\link[dplyr:filter]{filter()}}, \code{\link[dplyr:select]{select()}}, \code{\link[dplyr:rename]{rename()}} and \code{\link[dplyr:ungroup]{ungroup()}}.
 You can use these functions just like you would
 with a normal table.
 
-Calling \code{\link[dplyr:filter]{dplyr::filter()}} on a zoomed \code{dm} is different from calling \code{\link[=dm_filter]{dm_filter()}}:
+Calling \code{\link[dplyr:filter]{filter()}} on a zoomed \code{dm} is different from calling \code{\link[=dm_filter]{dm_filter()}}:
 only with the latter, the filter expression is added to the list of table filters stored in the dm.
 
 Furthermore, different \code{join()}-variants from \pkg{dplyr} are also supported,
-e.g. \code{\link[dplyr:mutate-joins]{dplyr::left_join()}} and \code{\link[dplyr:filter-joins]{dplyr::semi_join()}}.
-(Support for \code{\link[dplyr:nest_join]{dplyr::nest_join()}} is planned.)
+e.g. \code{\link[dplyr:left_join]{left_join()}} and \code{\link[dplyr:semi_join]{semi_join()}}.
+(Support for \code{\link[dplyr:nest_join]{nest_join()}} is planned.)
 The join-methods for \code{dm_zoomed} infer the columns to join by from the primary and foreign keys,
 and have an extra argument \code{select} that allows choosing the columns of the RHS table.
 
-And -- last but not least -- also the \pkg{tidyr}-functions \code{\link[tidyr:unite]{tidyr::unite()}} and \code{\link[tidyr:separate]{tidyr::separate()}} are supported for \code{dm_zoomed}.
+And -- last but not least -- also the \pkg{tidyr}-functions \code{\link[tidyr:unite]{unite()}} and \code{\link[tidyr:separate]{separate()}} are supported for \code{dm_zoomed}.
 }
 \examples{
 \dontshow{if (rlang::is_installed(c("nycflights13", "DiagrammeR"))) withAutoprint(\{ # examplesIf}

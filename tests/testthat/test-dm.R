@@ -244,6 +244,41 @@ test_that("can create dm with as_dm()", {
   expect_equivalent_dm(as_dm(dm_get_tables(dm_test_obj())), dm_test_obj())
 })
 
+test_that("as_dm() rejects non-list objects", {
+  expect_snapshot(error = TRUE, {
+    as_dm(1)
+  })
+})
+
+test_that("as_dm() and dm() reject elements that are not tables (#2197, #1248)", {
+  expect_snapshot(error = TRUE, {
+    as_dm(list(a = tibble(x = 1), b = 1, c = list(tibble(y = 1))))
+    as_dm(list(tibble(x = 1), NULL))
+    dm(a = tibble(x = 1), b = 1)
+    dm(list(tibble(x = 1), tibble(y = 1)))
+  })
+
+  expect_error(
+    as_dm(list("{a}" = 1)),
+    class = dm_error("not_a_table")
+  )
+
+  tbls <- list(a = tibble(x = 1), b = data.frame(y = 1))
+  expect_identical(dm_get_tables(as_dm(tbls)), dm_get_tables(new_dm(tbls)))
+})
+
+test_that("as_dm() accepts lazy tables", {
+  skip_if_not_installed("dbplyr")
+  skip_if_not_installed("duckdb")
+
+  con <- DBI::dbConnect(duckdb::duckdb())
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+  lazy <- dplyr::copy_to(con, tibble(x = 1), "a")
+
+  expect_silent(dm_validate(as_dm(list(a = lazy))))
+  expect_silent(dm_validate(dm(a = lazy)))
+})
+
 test_that("creation of empty `dm` works", {
   expect_true(
     is_empty(dm())
@@ -368,6 +403,14 @@ test_that("`pull_tbl()`-methods work", {
   )
 })
 
+test_that("`pull_tbl()` keyed=TRUE fails for zoomed dm", {
+  expect_snapshot(error = TRUE, {
+    dm_for_filter() %>%
+      dm_zoom_to(tf_1) %>%
+      pull_tbl(keyed = TRUE)
+  })
+})
+
 test_that("`pull_tbl()`-methods work for (0)", {
   tbl <-
     dm_nycflights_small() %>%
@@ -414,6 +457,42 @@ test_that("`pull_tbl()`-methods work (2)", {
       pull_tbl(),
     "not_pulling_multiple_zoomed"
   )
+})
+
+test_that("`pull_tbl()` supports embracing the table name (#1880)", {
+  pull_wrapper <- function(dm, table) {
+    pull_tbl(dm, {{ table }})
+  }
+
+  expect_equivalent_tbl(
+    pull_wrapper(dm_for_filter(), tf_5),
+    tf_5()
+  )
+  expect_equivalent_tbl(
+    pull_wrapper(dm_for_filter(), "tf_5"),
+    tf_5()
+  )
+
+  table_name <- "tf_5"
+  expect_equivalent_tbl(
+    pull_tbl(dm_for_filter(), !!table_name),
+    tf_5()
+  )
+
+  expect_equivalent_tbl(
+    pull_wrapper(dm_zoom_to(dm_for_filter(), tf_1), tf_1),
+    tf_1()
+  )
+  expect_equivalent_tbl(
+    pull_wrapper(dm_zoom_to(dm_for_filter(), tf_1)),
+    tf_1()
+  )
+
+  expect_snapshot(error = TRUE, {
+    pull_wrapper(dm_for_filter())
+    pull_wrapper(dm_for_filter(), tf_0)
+    pull_wrapper(dm_zoom_to(dm_for_filter(), tf_1), tf_2)
+  })
 })
 
 test_that("numeric subsetting works", {

@@ -7,8 +7,7 @@
 json_unpack(data, cols, ..., names_sep = NULL, names_repair = "check_unique")
 }
 \arguments{
-\item{data}{A data frame, a data frame extension (e.g. a tibble), or  a lazy
-data frame (e.g. from dbplyr or dtplyr).}
+\item{data}{A data frame, a data frame extension (e.g. a tibble), or a lazy data frame (e.g. from dbplyr or dtplyr).}
 
 \item{cols}{<\code{\link[tidyr:tidyr_tidy_select]{tidy-select}}> Columns to unpack.}
 
@@ -44,7 +43,7 @@ strategies used to enforce them.}
 An object of the same type as \code{data}
 }
 \description{
-A wrapper around \code{\link[tidyr:pack]{tidyr::unpack()}} that extracts its data from a JSON column.
+A wrapper around \code{\link[tidyr:unpack]{tidyr::unpack()}} that extracts its data from a JSON column.
 The inverse of \code{\link[=json_pack]{json_pack()}}.
 }
 \examples{

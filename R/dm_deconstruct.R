@@ -13,8 +13,7 @@
 #' @param dm_name The code to use to access the dm object,
 #'   by default the expression passed to this function.
 #'
-#' @return This function is called for its side effect of printing
-#'   generated code.
+#' @return This function is called for its side effect of printing generated code.
 #'
 #' @export
 #' @examplesIf rlang::is_installed("DiagrammeR")
@@ -27,9 +26,7 @@
 #' weather <- pull_tbl(dm, "weather", keyed = TRUE)
 #' by_origin <-
 #'   flights %>%
-#'   group_by(origin) %>%
-#'   summarize(mean_arr_delay = mean(arr_delay, na.rm = TRUE)) %>%
-#'   ungroup()
+#'   summarize(.by = origin, mean_arr_delay = mean(arr_delay, na.rm = TRUE))
 #'
 #' by_origin
 #' dm(airlines, airports, flights, planes, weather, by_origin) %>%

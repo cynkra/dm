@@ -73,6 +73,7 @@ reference:
   desc: >
     Combine multiple related tables, see also `vignette("tech-dm-join")`.
   contents:
+  - dm_flatten
   - dm_flatten_to_tbl
   - dm_disambiguate_cols
 - title: Filter
@@ -254,6 +255,8 @@ navbar:
           migrate your code, this is for you.
 development:
   mode: auto
+news:
+  cran_dates: false
 authors:
   Kirill Müller:
     href: http://krlmlr.info

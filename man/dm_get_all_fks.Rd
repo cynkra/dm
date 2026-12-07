@@ -36,9 +36,9 @@ dm_nycflights13() \%>\%
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other foreign key functions: 
-\code{\link{dm_add_fk}()},
-\code{\link{dm_enum_fk_candidates}()},
-\code{\link{dm_rm_fk}()}
+Other foreign key functions:
+\code{\link[=dm_add_fk]{dm_add_fk()}},
+\code{\link[=dm_enum_fk_candidates]{dm_enum_fk_candidates()}},
+\code{\link[=dm_rm_fk]{dm_rm_fk()}}
 }
 \concept{foreign key functions}

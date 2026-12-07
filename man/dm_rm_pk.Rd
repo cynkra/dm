@@ -38,13 +38,13 @@ dm_nycflights13() \%>\%
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other primary key functions: 
-\code{\link{dm_add_pk}()},
-\code{\link{dm_add_uk}()},
-\code{\link{dm_get_all_pks}()},
-\code{\link{dm_get_all_uks}()},
-\code{\link{dm_has_pk}()},
-\code{\link{dm_rm_uk}()},
-\code{\link{enum_pk_candidates}()}
+Other primary key functions:
+\code{\link[=dm_add_pk]{dm_add_pk()}},
+\code{\link[=dm_add_uk]{dm_add_uk()}},
+\code{\link[=dm_get_all_pks]{dm_get_all_pks()}},
+\code{\link[=dm_get_all_uks]{dm_get_all_uks()}},
+\code{\link[=dm_has_pk]{dm_has_pk()}},
+\code{\link[=dm_rm_uk]{dm_rm_uk()}},
+\code{\link[=enum_pk_candidates]{enum_pk_candidates()}}
 }
 \concept{primary key functions}

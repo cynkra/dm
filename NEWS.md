@@ -1,225 +1,430 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
-# dm 1.0.12.9016
-
-## Bug fixes
-
-- `dm_from_con(learn_keys = TRUE, .names = )` applies the specified table naming pattern (@owenjonesuob, #2213, #2214).
-
-- `dm_from_con()` no longer learns tables from all schemas by default for Postgres, MSSQL, and MariaDB; instead, `"public"`, `"dbo"` and the current database, respectively, are used (@mgirlich, #1440, #1448).
-
-- Ensure compatibility with upcoming update of the pixarfilms package (@erictleung, erictleung/pixarfilms#39, #2256).
-
-- Fix `dm_paste()` pipe length issue by implementing operation chunking (#2301).
-
-## Features
-
-- Add `.max_value` parameter to `dm_examine_constraints()` (#2200, #2387).
-
-- Introduce `dm_draw(backend_opts = list())`, soft-deprecate backend-specific arguments (#2381).
-
-- Learn keys from SQLite databases (@gadenbuie, #352).
-
-- Use `cli::cli_inform()` with native formatting (#2374).
-
-- Follow all updates from dplyr 1.2.0 (#2361, #2362).
-
-- Vendor pixarfilms data and add `version` argument to `dm_pixarfilms()` (#2368, #2369).
+# dm 1.1.2.9025
 
 ## Chore
 
-- Comment.
+- Auto-update from GitHub Actions (#2553).
 
-- Adapt to dplyr 1.2.0.
 
-- Restore recent soft-deprecation.
-
-- Bump deprecation level (#2395).
-
-- Wrap all igraph functions (#2390).
-
-- Tweak `dm_draw()`: rename `column_arrow` backend opt and validate `backend_opts` (#2383, #2384).
-
-- Wrap all igraph functions (#2382).
-
-- Wrap all igraph functions (#2382).
-
-- Require R \>= 4.0.
-
-## Continuous integration
-
-- Remove Docker image build, centralized now.
-
-
-# dm 1.0.12.9015
-
-## Bug fixes
-
-- Fix bogus message for `dm_rm_fk()` in presence of FKs to non-PKs (#1270, #2367).
-
-## Chore
-
-- Don't refer to removed `dplyr::src_dbi()` (@DavisVaughan, #2356).
-
-## Continuous integration
-
-- Use robust way to show payload.
-
-
-# dm 1.0.12.9014
-
-## Continuous integration
-
-- Tweaks (#2354).
-
-
-# dm 1.0.12.9013
-
-## Continuous integration
-
-- Install odbc from GitHub remote to avoid failures on older versions of R.
-
-
-# dm 1.0.12.9012
-
-## Chore
-
-- Better traceback location for selection errors (#2351).
-
-
-# dm 1.0.12.9011
-
-## Continuous integration
-
-- Install binaries from r-universe for dev workflow (#2348).
-
-
-# dm 1.0.12.9010
-
-## Continuous integration
-
-- Fix reviewdog and add commenting workflow (#2345).
-
-
-# dm 1.0.12.9009
-
-## Continuous integration
-
-- Use workflows for fledge (#2343).
-
-
-# dm 1.0.12.9008
-
-## Continuous integration
-
-- Sync (#2341).
-
-
-# dm 1.0.12.9007
-
-## Chore
-
-- Format with air with line length 100 (#2335).
-
-## Continuous integration
-
-- Fix dev pkgdown.
-
-## Documentation
-
-- Agent docs and updated instructions.
-
-## claude
-
-- Fix config.
-
-
-# dm 1.0.12.9006
-
-## Chore
-
-- Adapt to igraph \>= 2.2.0 (#2289).
-
-
-# dm 1.0.12.9005
-
-## Continuous integration
-
-- Use reviewdog for external PRs (#2323).
-
-
-# dm 1.0.12.9004
-
-## Chore
-
-- Auto-update from GitHub Actions (#2321).
-
-
-# dm 1.0.12.9003
-
-## Continuous integration
-
-- Cleanup and fix macOS (#2317).
-
-
-# dm 1.0.12.9002
+# dm 1.1.2.9024
 
 ## Testing
 
-- Add tests for `check_key()` (#2298).
+- Compare the datamodelr .dot snapshots as text (#2551).
 
 
-# dm 1.0.12.9001
-
-## Bug fixes
-
-- `check_key()` returns input data frame when key is valid (#2221, #2303).
-
-- Correct deprecation warning message for `dm_squash_to_tbl()` (#1364, #2302).
+# dm 1.1.2.9023
 
 ## Chore
 
-- Use summary reporter.
+- Declare every vignette builder in DESCRIPTION (#2548).
 
-- Support SQL Server, needs image update.
+- Tidy DESCRIPTION with `usethis::use_tidy_description()` (#2547).
 
-- Fully support MariaDB.
 
-- Support new `DM_TEST_*_HOST` env vars.
+# dm 1.1.2.9022
 
-- Add MariaDB, do not connect yet.
+## Chore
 
-- Add Postgres to devcontainer.
-
-- Claude settings.
-
-- Claude and Copilot settings.
-
-- Add devcontainer.
-
-- Add Claude Code GitHub Workflow.
+- Auto-update from GitHub Actions (#2544).
 
 ## Continuous integration
 
-- Format with air, check detritus, better handling of `extra-packages` (#2308).
+- Sync the workflows with cynkra/cynkratemplate (#2545).
 
-## Testing
 
-- Add snapshot test for `dm_squash_to_tbl()` (#1364, #2299).
+# dm 1.1.2.9021
+
+## Chore
+
+- Drop the local favicon copy, the template ships it (#2541).
+
+
+# dm 1.1.2.9020
+
+## Chore
+
+- Auto-update from GitHub Actions (#2538).
+
+
+# dm 1.1.2.9019
+
+## Bug fixes
+
+### ci
+
+- Restore the custom `before-install` and `after-install` actions (#2537).
+
+## Continuous integration
+
+- Run coverage checks after pkgdown push.
+
+## bugfix
+
+- 'mutate.zoomed_dm()' when no keys are tracked (#146).
 
 ## Uncategorized
 
-- Feat!: `copy_dm_to()` uses `dm_sql()`. Unique keys and autoincrement primary keys (#1725) are created on the database. Data models with cyclic references are supported on databases that allow adding constraints in `ALTER TABLE` statements (at this time, all except DuckDB and SQLite, #664) (#2022) (@krlmlr, @41898282+github-actions\[bot\], #1887).
+- Feat(ci): Render `README.md` and `index.md` in CI (cynkra/cynkratemplate#118).
+
+- Ci: Bound every job with `timeout-minutes` (cynkra/cynkratemplate#144).
+
+- Fix(revdep2): Let a slice with no packages check nothing instead of failing (cynkra/cynkratemplate#150).
 
 
-# dm 1.0.12.9000
+# dm 1.1.2.9018
 
-## fledge
+## Documentation
 
-- CRAN release v1.0.12 (#2295).
+- Break lines at meaning boundaries (#2510).
+
+- Drop the branch from the coverage badge (#2503).
+
+- Harmonize README and pkgdown front page rendering (#2505).
+
+- Use `pak::pak()` for the development install (#2499).
 
 
-# dm 1.0.12
+# dm 1.1.2.9017
+
+## Continuous integration
+
+- Delete `.github/workflows/unblock.yaml`.
+
+
+# dm 1.1.2.9016
+
+## Bug fixes
+
+- Only apply pkgdown behavior when building dm's own site (#2194, #2528).
+
+## Testing
+
+- Make the `left_join()` flatten snapshot independent of the runner (#2527).
+
+
+# dm 1.1.2.9015
+
+## Bug fixes
+
+- Let the backend decide how joins match `NA`, with `na_matches = NULL` (#2522).
+
+- Stop asking SQL Server for `TOP Inf` when `.max_value` is infinite (#2518).
+
+- Build the constraint identifier for MariaDB and MySQL, so `dm_meta()` keys hold (#2516).
+
+- Stop calling `dplyr::src_tbls()`, deprecated in dbplyr 2.6.0 (#2504).
+
+- Silence the table identifier warning when appending autoincrement rows (#2502).
+
+## Chore
+
+- Remove Copilot setup steps.
+
+## Testing
+
+- Record the DuckDB `dm_filter()` snapshot from a full run (#2525).
+
+- Scrub the `src:` line out of the `dm_filter()` snapshot (#2524).
+
+- Compare identifier quoting by dm's own route, not DBI's (#2523).
+
+- Refresh the DuckDB `dm_sql()` snapshots for dbplyr 2.6.0 (#2515).
+
+- Record the backend snapshot variants, and refresh what dbplyr 2.6.0 changed (#2512).
+
+- Give the `dm_meta()` snapshot a backend variant, so MariaDB stops fighting it (#2514).
+
+- Give backend-sensitive snapshots a variant, raise the dbplyr floor (#2501).
+
+## Uncategorized
+
+- Fix(fledge): Push the bump to the default branch wherever that is allowed (cynkra/cynkratemplate#117).
+
+
+# dm 1.1.2.9014
+
+## Bug fixes
+
+### ci
+
+- Trust the SQL Server certificate when creating the test database (#2498).
+
+### ci
+
+- Run SQL Server on Noble, and MySQL on 8.4 (#2497).
+
+### ci
+
+- Run MariaDB 12.3, the line that reaches Resolute (#2496).
+
+## Features
+
+### ci
+
+- Align the `revdep2`, `revdep4` and `revdepx` subsystems with `rigraph`.
+
+## Uncategorized
+
+- Perf(revdepx): Compile the revdeps' checks through ccache.
+
+- Fix(ci): Survive an archived CRAN package, and install it from where it still lives.
+
+- Ci: Fail the roxygenize step on roxygen2 warnings (#111).
+
+
+# dm 1.1.2.9013
+
+## Bug fixes
+
+### ci
+
+- Backport kit fixes from `rigraph`, `duckdb-r` and `dm`.
+
+
+# dm 1.1.2.9012
+
+## Bug fixes
+
+### ci
+
+- Ignore duckdb/duckplyr build failures on arm64, bump auxiliary workflows to ubuntu-26.04 (#2493).
+
+
+# dm 1.1.2.9011
+
+## Continuous integration
+
+- Wrap the commit status update into an action.
+
+- Route ccache through one-word compiler wrappers on Unix.
+
+- Name every step and restore the log entry `setup-pandoc` swallows.
+
+
+# dm 1.1.2.9010
+
+## Continuous integration
+
+- Add sharded `revdep2` workflow.
+
+
+# dm 1.1.2.9009
+
+## Chore
+
+- Auto-update from GitHub Actions (#2489).
+
+## Continuous integration
+
+- Remove unused pr-commands workflow.
+
+
+# dm 1.1.2.9008
+
+## Continuous integration
+
+- Restore database backend runs via the generic matrix `env` field (#2486).
+
+- Create `~/.duckdb` and set `DUCKDB_R_HOME` for the duckdb tests (#2487).
+
+## Uncategorized
+
+- Ci: Apply matrix `env` vars in the workflow, not in custom actions (#95).
+
+
+# dm 1.1.2.9007
+
+## Continuous integration
+
+- Lock down `format-suggest` egress (audit → block).
+
+
+# dm 1.1.2.9006
+
+## Bug fixes
+
+### ci
+
+- Emit empty package matrix when there are no (rev)deps.
+
+## Uncategorized
+
+- Ci: Harden `format-suggest` against `pull_request_target` pwn requests (#93).
+
+
+# dm 1.1.2.9005
+
+## Continuous integration
+
+- Run on Ubuntu 26.04.
+
+- Align workflows with template.
+
+
+# dm 1.1.2.9004
+
+- Merge pull request #2475 from cynkra/claude/github-issue-2474-jnreaw.
+
+  Fix print() method for dm_zoomed to pass through n parameter
+
+
+# dm 1.1.2.9003
+
+## Chore
+
+- Auto-update from GitHub Actions (#2472).
+
+
+# dm 1.1.2.9002
+
+## Continuous integration
+
+- Move validate logic into custom hooks driven by a matrix entry (#2470).
+
+## Testing
+
+- Snapshot updates for rcc-smoke (null) (#2468).
+
+
+# dm 1.1.2.9001
+
+## Continuous integration
+
+- Update ccache-action reference.
+
+
+# dm 1.1.2.9000
+
+- Switching to development version.
+
+
+# dm 1.1.2 (2026-05-17)
+
+## Bug fixes
+
+- Fix for upcoming dbplyr 2.6.0 release (@hadley, #2454).
+
+
+# dm 1.1.1 (2026-03-05)
+
+## Bug fixes
+
+- Fix igraph fallback to match igraph behavior for undirected edges and girth (#2424, #2425).
+
+- Remove spurious debugging output.
+
+
+# dm 1.1.0 (2026-02-25)
+
+## Features
+
+- Aligned with dplyr 1.2.0, all new verbs and arguments are supported.
+
+  ``` r
+  dm_nycflights13() |>
+    dm_zoom_to(flights) |>
+    summarize(.by = origin, mean(dep_delay, na.rm = TRUE))
+  ```
+
+- New `dm_flatten()` joins parent tables into a target table in-place and removes
+  the now-integrated parents from the dm (#2393, #2394).
+  Useful for denormalizing a star schema before reporting or further analysis.
+  Supports `recursive`, `allow_deep`, and any dplyr join type.
+
+  ``` r
+  dm_nycflights13() |>
+    dm_select_tbl(-weather) |>
+    dm_flatten(flights, recursive = TRUE)
+  ```
+
+- `dm_draw()` gains a `backend_opts` argument that collects all backend-specific
+  options in a single named list (#2381).
+  The individual top-level arguments (`graph_attrs`, `node_attrs`, `edge_attrs`,
+  `focus`, `graph_name`, `font_size`, `columnArrows`) are soft-deprecated in
+  favour of passing their equivalents in `backend_opts`.
+
+  ``` r
+  dm_nycflights13() |>
+    dm_draw(backend_opts = list(column_arrow = FALSE))
+  ```
+
+- `dm_examine_constraints()` gains a `.max_value` argument controlling how many
+  distinct problematic values are reported in the `problem` column (#2200, #2387).
+  The default is `6`; use `.max_value = Inf` to report all violations.
+
+  ``` r
+  dm_nycflights13() |>
+    dm_examine_constraints(.max_value = Inf)
+  ```
+
+- `check_key()` now returns its input data frame when the key is valid
+  (#2221, #2303), making it usable in pipelines.
+
+  ``` r
+  my_data |>
+    check_key(id) |>
+    dplyr::filter(value > 0)
+  ```
+
+- igraph is now an optional dependency (#2146, #2364), reducing the mandatory
+  install footprint.
+  Functions that require igraph will prompt you to install it when needed.
+  Set `options(dm.use_igraph = FALSE)` to turn off the startup message.
+
+- Keys are now learned automatically from SQLite databases (@gadenbuie, #352).
+
+- Improved duckplyr compatibility.
+
+- `dm_pixarfilms()` now bundles the pixarfilms data directly and gains a `version`
+  argument (#2368, #2369).
+
+- All user-facing messages now use `cli::cli_inform()` with native formatting
+  (#2374).
+
+## Breaking changes
+
+- A startup message now recommends running `library(dplyr)` before `library(dm)`.
+  In a future version, the dm package will no longer reexport all dplyr functions.
+  The new pattern ensures that scripts written today will work after that change.
+  Set `options(dm.suppress_dplyr_startup_message = TRUE)` to turn off the startup message.
+
+  ``` r
+  library(dplyr) # or library(tidyverse)
+  library(dm)
+  ```
+
+- `copy_dm_to()` now uses `dm_sql()` internally and creates key constraints on the
+  database (@krlmlr, #1887, #2022).
+  Unique keys and autoincrement primary keys (#1725) are set up automatically.
+  Data models with cyclic foreign-key references are now supported on all databases
+  that allow `ALTER TABLE` to add constraints (all except DuckDB and SQLite, #664).
+
+  ``` r
+  con <- DBI::dbConnect(duckdb::duckdb())
+  dm_financial() |>
+    copy_dm_to(con, ., temporary = FALSE, set_key_constraints = TRUE)
+  DBI::dbDisconnect(con)
+  ```
+
+## Bug fixes
+
+- `dm_from_con(learn_keys = TRUE, .names = )` now correctly applies the specified
+  table naming pattern (@owenjonesuob, #2213, #2214).
+
+- `dm_from_con()` no longer learns tables from all schemas by default for Postgres,
+  MSSQL, and MariaDB (@mgirlich, #1440, #1448).
+  The defaults are `"public"` (Postgres), `"dbo"` (MSSQL), and the current
+  database (MariaDB), avoiding spurious system tables.
+
+- `dm_rm_fk()` no longer issues a spurious message when foreign keys reference
+  non-primary-key columns (#1270, #2367).
+
+- `dm_paste()` limits its pipelines to up to 100 steps, splitting longer pipelines as needed (#2301).
+
+
+# dm 1.0.12 (2025-07-02)
 
 ## Bug fixes
 
@@ -262,7 +467,7 @@
 - Fix compatibility with waldo \>= 0.6.0 (#2240).
 
 
-# dm 1.0.11
+# dm 1.0.11 (2024-11-25)
 
 ## Features
 
@@ -285,7 +490,7 @@
 - Fix compatibility with waldo \>= 0.6.0 (#2240).
 
 
-# dm 1.0.10
+# dm 1.0.10 (2024-01-21)
 
 ## Chore
 
@@ -294,7 +499,7 @@
 - Reexport `tibble::glimpse()` instead of `pillar::glimpse()` to avoid pillar dependency with roxygen2 7.3.0 (#2179).
 
 
-# dm 1.0.9
+# dm 1.0.9 (2024-01-08)
 
 ## Features
 
@@ -305,7 +510,7 @@
 - Adapt to DBI \>= 1.2.0 (#2148, #2155).
 
 
-# dm 1.0.8
+# dm 1.0.8 (2023-11-02)
 
 ## Bug fixes
 
@@ -340,7 +545,7 @@
 - Remove most skips from tests (#2052).
 
 
-# dm 1.0.7
+# dm 1.0.7 (2023-10-24)
 
 ## Features
 
@@ -431,7 +636,7 @@
 - Add ellipsis to `tbl_sum()` signature (#1941).
 
 
-# dm 1.0.6
+# dm 1.0.6 (2023-07-21)
 
 ## Bug fixes
 
@@ -478,7 +683,7 @@
 - Fix local tests (#1921).
 
 
-# dm 1.0.5
+# dm 1.0.5 (2023-03-16)
 
 ## Features
 
@@ -505,7 +710,7 @@
 - Make sure `{dm}` passes "noSuggests" workflow (#1659).
 
 
-# dm 1.0.4
+# dm 1.0.4 (2023-02-11)
 
 ## Features
 
@@ -548,14 +753,14 @@
 - Use correctly typed missing value for lists (@DavisVaughan, #1686).
 
 
-# dm 1.0.3
+# dm 1.0.3 (2022-10-12)
 
 ## Chore
 
 - Avoid running example without database connection.
 
 
-# dm 1.0.2
+# dm 1.0.2 (2022-09-20)
 
 ## Features
 
@@ -580,7 +785,7 @@
 - Reenable `dm_rows_update()` test (#1437).
 
 
-# dm 1.0.1
+# dm 1.0.1 (2022-08-06)
 
 ## Features
 
@@ -591,7 +796,7 @@
 - Use `dm_ptype()` in `dm_gui()`, generate better code (#1353).
 
 
-# dm 1.0.0
+# dm 1.0.0 (2022-07-21)
 
 ## Features
 
@@ -666,7 +871,7 @@
 - Tests for datamodelr code (#1215).
 
 
-# dm 0.3.0
+# dm 0.3.0 (2022-07-06)
 
 ## Features
 
@@ -733,7 +938,7 @@
 - Test duckdb and MariaDB on GHA (#1091, #1136).
 
 
-# dm 0.2.8
+# dm 0.2.8 (2022-04-08)
 
 ## Features
 
@@ -755,7 +960,7 @@
 - Require rlang 1.0.1 (#840).
 
 
-# dm 0.2.7
+# dm 0.2.7 (2022-02-03)
 
 ## Features
 
@@ -776,7 +981,7 @@
 - Simplify database checks on GitHub Actions (#712).
 
 
-# dm 0.2.6
+# dm 0.2.6 (2021-11-21)
 
 ## Features
 
@@ -798,7 +1003,7 @@
 - Fix compatibility with dplyr 1.0.8 (#698).
 
 
-# dm 0.2.5
+# dm 0.2.5 (2021-10-15)
 
 ## Features
 
@@ -826,7 +1031,7 @@
 - Adapt MSSQL tests to testthat update (#648).
 
 
-# dm 0.2.4
+# dm 0.2.4 (2021-09-30)
 
 ## Features
 
@@ -851,7 +1056,7 @@
 - Add CI run for validating all new `dm` objects (#597).
 
 
-# dm 0.2.3
+# dm 0.2.3 (2021-06-20)
 
 ## Bug fixes
 
@@ -866,7 +1071,7 @@
 - Skip examples that might require internet access on non-CI platforms.
 
 
-# dm 0.2.2
+# dm 0.2.2 (2021-06-13)
 
 ## Features
 
@@ -879,7 +1084,7 @@
 - Establish compatibility with testthat > 3.0.2 (#566, @moodymudskipper).
 
 
-# dm 0.2.1
+# dm 0.2.1 (2021-05-11)
 
 ## Breaking changes
 
@@ -904,7 +1109,7 @@
 - Drop `"dm_v1"` class from dm objects again, this would have made every S3 dispatch more costly. Relying on an internal `"version"` attribute instead (#547).
 
 
-# dm 0.2.0
+# dm 0.2.0 (2021-05-03)
 
 ## Breaking changes
 
@@ -923,7 +1128,7 @@
 - `rows_truncate()` implemented for data frames (#335).
 - `dm_enum_fk_candidates()` enumerates column in the order they apper in the table (#335).
 
-# dm 0.1.13
+# dm 0.1.13 (2021-04-25)
 
 ## Features
 
@@ -950,14 +1155,14 @@
 - Test DuckDB on GitHub Actions (#498).
 
 
-# dm 0.1.12
+# dm 0.1.12 (2021-02-15)
 
 - `dm_from_src()` gains `dbname` argument for MSSQL (#472).
 - Implement `count()` and `tally()` for dplyr 1.0.3 compatibility (#475).
 - Use databases.pacha.dev instead of db-edu.pacha.dev (#478, @pachamaltese).
 
 
-# dm 0.1.10
+# dm 0.1.10 (2021-01-07)
 
 - Columns with missing values are no longer primary keys (#469).
 - Fix `dm_from_src()` for MSSQL when `learn_keys = FALSE` (#427).
@@ -965,7 +1170,7 @@
 - Fix compatibility with testthat 3.0.1 (#457).
 
 
-# dm 0.1.9
+# dm 0.1.9 (2020-11-18)
 
 - New `vignette("howto-dm-copy", package = "dm")` and `vignette("howto-dm-rows", package = "dm")` discuss updating data on the database. In part derived from `vignette("howto-dm-db", package = "dm")` (#411, @jawond).
 - New `dm_mutate_tbl()` (#448).
@@ -973,13 +1178,13 @@
 - Use testthat 3e (#455).
 
 
-# dm 0.1.7
+# dm 0.1.7 (2020-09-02)
 
 - Bump RMariaDB required version to 1.0.10 to work around timeout with `R CMD check`.
 - `dm_from_src()` accepts `schema` argument for MSSQL databases (#367).
 
 
-# dm 0.1.6
+# dm 0.1.6 (2020-07-30)
 
 ## Breaking changes
 
@@ -1007,7 +1212,7 @@
 - Fix database tests on CI (#416).
 
 
-# dm 0.1.5
+# dm 0.1.5 (2020-07-03)
 
 ## Features
 
@@ -1030,7 +1235,7 @@
 - Testing packages with all "Suggests" uninstalled.
 
 
-# dm 0.1.4
+# dm 0.1.4 (2020-06-07)
 
 ## Features
 
@@ -1059,7 +1264,7 @@
 - Use GitHub Actions (#369, @pat-s).
 
 
-# dm 0.1.3
+# dm 0.1.3 (2020-05-25)
 
 - Avoid `src_sqlite()` in vignettes (#372).
 - Rename vignettes (#349).
@@ -1069,7 +1274,7 @@
 - Fix compatibility with dplyr 1.0.0.
 
 
-# dm 0.1.2
+# dm 0.1.2 (2020-05-04)
 
 ## Features
 
@@ -1119,7 +1324,7 @@
 - Expand definitions of deprecated functions (#204).
 
 
-# dm 0.1.1
+# dm 0.1.1 (2020-03-12)
 
 - Implement `format.dm()`.
 - Adapt to tidyselect 1.0.0 (#257).

@@ -7,8 +7,8 @@
 #' If the columns given in the ellipsis ARE a key, the data frame itself is returned silently, so that it can be used for piping.
 #'
 #' @param x The data frame whose columns should be tested for key properties.
-#' @param ... The names of the columns to be checked, processed with
-#'   [dplyr::select()]. If omitted, all columns will be checked.
+#' @param ... The names of the columns to be checked, processed with [dplyr::select()].
+#'   If omitted, all columns will be checked.
 #' @param .data Deprecated.
 #'
 #' @return Returns `x`, invisibly, if the check is passed.
@@ -24,6 +24,7 @@
 #' check_key(data, a, c)
 #' check_key(data)
 check_key <- function(x, ..., .data = deprecated()) {
+  dm_local_error_call()
   if (!is_missing(.data)) {
     deprecate_warn("1.0.0", "check_key(.data = )", "check_key(x = )")
     return(check_key_impl0({{ .data }}, {{ x }}, ...))
@@ -103,7 +104,7 @@ is_unique_key_se <- function(.data, colname, max_value = MAX_COMMAS) {
     mutate(any_na = if_else(!!any_value_na_expr, 1L, 0L)) %>%
     filter(n != 1 | any_na != 0L) %>%
     arrange(desc(n), !!!syms(val_names)) %>%
-    utils::head(max_value + 1) %>%
+    head_at_most(max_value + 1) %>%
     collect()
 
   res_tbl[val_names] <- map(res_tbl[val_names], format, trim = TRUE, justify = "none")
@@ -133,10 +134,8 @@ is_unique_key_se <- function(.data, colname, max_value = MAX_COMMAS) {
 #'
 #' @param x,y A data frame or lazy table.
 #' @inheritParams rlang::args_dots_empty
-#' @param x_select,y_select Key columns to restrict the check, processed with
-#'   [dplyr::select()].
-#' @param by_position Set to `TRUE` to ignore column names and match
-#'   by position instead.
+#' @param x_select,y_select Key columns to restrict the check, processed with [dplyr::select()].
+#' @param by_position Set to `TRUE` to ignore column names and match by position instead.
 #'   The default means matching by name, use `x_select` and/or `y_select`
 #'   to align the names.
 #'
@@ -156,6 +155,7 @@ is_unique_key_se <- function(.data, colname, max_value = MAX_COMMAS) {
 #' # this is still failing:
 #' try(check_set_equality(data_2, data_3))
 check_set_equality <- function(x, y, ..., x_select = NULL, y_select = NULL, by_position = NULL) {
+  dm_local_error_call()
   check_api(
     {{ x }},
     {{ y }},
@@ -214,6 +214,7 @@ check_set_equality_impl0 <- function(x, y, x_label, y_label) {
 #' # this is failing:
 #' try(check_subset(data_2, data_1))
 check_subset <- function(x, y, ..., x_select = NULL, y_select = NULL, by_position = NULL) {
+  dm_local_error_call()
   check_api(
     {{ x }},
     {{ y }},
@@ -316,8 +317,9 @@ check_api_impl <- function(t1, c1, t2, c2, ..., by_position, target) {
   if (!isTRUE(by_position)) {
     y_idx <- match(colnames(t1), colnames(t2))
     if (anyNA(y_idx)) {
-      abort(
-        "`by_position = FALSE` or `by_position = NULL` require column names in `x` to match those in `y`."
+      cli::cli_abort(
+        "{.code by_position = FALSE} or {.code by_position = NULL} require column names in {.arg x} to match those in {.arg y}.",
+        call = dm_error_call()
       )
     }
 

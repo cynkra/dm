@@ -5,8 +5,7 @@
 #' It is inspired by [datamodelr](https://github.com/bergant/datamodelr),
 #' and extends the idea by offering operations to access the data in the tables.
 #'
-#' `dm()` creates a `dm` object from [tbl] objects
-#' (tibbles or lazy data objects).
+#' `dm()` creates a `dm` object from [tbl] objects (tibbles or lazy data objects).
 #'
 #' @param ... Tables or existing `dm` objects to add to the `dm` object.
 #'   Unnamed tables are auto-named, `dm` objects must not be named.
@@ -54,6 +53,8 @@ dm <- function(
   .name_repair = c("check_unique", "unique", "universal", "minimal"),
   .quiet = FALSE
 ) {
+  dm_local_error_call()
+
   quos <- enquos(...)
   names <- names2(quos)
 
@@ -63,15 +64,15 @@ dm <- function(
 
   for (i in which(is_dm)) {
     if (names[[i]] != "") {
-      abort(c(
-        "All dm objects passed to `dm()` must be unnamed.",
+      cli::cli_abort(c(
+        "All dm objects passed to {.fun dm} must be unnamed.",
         i = paste0("Argument ", i, " has name ", tick(names[[i]]), ".")
       ))
     }
 
     if (is_zoomed(dots[[i]])) {
-      abort(c(
-        "All dm objects passed to `dm()` must be unzoomed.",
+      cli::cli_abort(c(
+        "All dm objects passed to {.fun dm} must be unzoomed.",
         i = paste0("Argument ", i, " is a zoomed dm.")
       ))
     }
@@ -80,7 +81,10 @@ dm <- function(
   # FIXME: check not zoomed, prettier
   stopifnot(names2(quos)[is_dm] == "")
 
-  dm_tbl <- dm_impl(dots[!is_dm], names(quos_auto_name(quos[!is_dm])))
+  tbl_names <- names(quos_auto_name(quos[!is_dm]))
+  check_tables(dots[!is_dm], tbl_names)
+
+  dm_tbl <- dm_impl(dots[!is_dm], tbl_names)
   def <- dm_bind_impl(c(dots[is_dm], list(dm_tbl)), .name_repair, .quiet, repair_arg = "")
 
   # Validation occurs in CI/CD
@@ -99,8 +103,8 @@ dm_impl <- function(tbls, names) {
 #'
 #' - If called without arguments, it will create an empty `dm`.
 #'
-#' - If called with arguments, no validation checks will be made to ascertain that
-#'   the inputs are of the expected class and internally consistent;
+#' - If called with arguments,
+#'   no validation checks will be made to ascertain that the inputs are of the expected class and internally consistent;
 #'   use [dm_validate()] to double-check the returned object.
 #'
 #' @param tables A named list of the tables (tibble-objects, not names),
@@ -310,14 +314,17 @@ as_dm <- function(x, ...) {
 
 #' @export
 as_dm.default <- function(x, ...) {
+  dm_local_error_call()
   check_dots_empty()
 
   if (!is.list(x) || is.object(x)) {
-    abort(paste0("Can't coerce <", class(x)[[1]], "> to <dm>."))
+    cli::cli_abort("Can't coerce {.cls {class(x)[[1]]}} to {.cls dm}.")
   }
 
   # Automatic name repair
   names(x) <- vec_as_names(names2(x), repair = "unique")
+  check_tables(x)
+
   new_dm(x)
 }
 
@@ -354,7 +361,7 @@ print.dm <- function(x, ...) {
 
 #' @export
 print.dm_zoomed <- function(x, ..., n = NULL, width = NULL, n_extra = NULL) {
-  format(x, ..., n = NULL, width = NULL, n_extra = NULL)
+  format(x, ..., n = n, width = width, n_extra = n_extra)
 }
 
 show_dm <- function(x) {
@@ -438,17 +445,23 @@ as_dm_zoomed_df <- function(x) {
 }
 
 new_dm_zoomed_df <- function(x, ...) {
-  if (!is.data.frame(x)) {
-    return(structure(x, class = c("dm_zoomed_df", class(x)), ...))
+  if (is.data.frame(x) && !inherits(x, "duckplyr_df")) {
+    # need this in order to avoid star (from rownames, automatic from `structure(...)`) in print method for local tibbles
+    return(new_tibble(
+      x,
+      class = c("dm_zoomed_df", class(x), c("tbl_df", "tbl", "data.frame")),
+      nrow = nrow(x),
+      ...
+    ))
   }
-  # need this in order to avoid star (from rownames, automatic from `structure(...)`)
-  # in print method for local tibbles
-  new_tibble(
-    x,
-    class = c("dm_zoomed_df", class(x), c("tbl_df", "tbl", "data.frame")),
-    nrow = nrow(x),
-    ...
-  )
+
+  # Careful to not touch duckplyr row names
+  class(x) <- c("dm_zoomed_df", class(x))
+  extra_attrs <- list(...)
+  for (name in names(extra_attrs)) {
+    attr(x, name) <- extra_attrs[[name]]
+  }
+  x
 }
 
 # this is called from `tibble:::trunc_mat()`, which is called from `tibble::format.tbl()`
@@ -481,6 +494,7 @@ format.dm_zoomed_df <- function(x, ..., n = NULL, width = NULL, n_extra = NULL) 
 
 #' @export
 `$<-.dm` <- function(x, name, value) {
+  dm_local_error_call()
   abort_update_not_supported()
 }
 
@@ -504,6 +518,7 @@ format.dm_zoomed_df <- function(x, ..., n = NULL, width = NULL, n_extra = NULL) 
 
 #' @export
 `[[<-.dm` <- function(x, name, value) {
+  dm_local_error_call()
   abort_update_not_supported()
 }
 
@@ -525,6 +540,7 @@ format.dm_zoomed_df <- function(x, ..., n = NULL, width = NULL, n_extra = NULL) 
 
 #' @export
 `[<-.dm` <- function(x, name, value) {
+  dm_local_error_call()
   abort_update_not_supported()
 }
 
@@ -542,6 +558,7 @@ names.dm_zoomed <- function(x) {
 
 #' @export
 `names<-.dm` <- function(x, value) {
+  dm_local_error_call()
   abort_update_not_supported()
 }
 
@@ -558,6 +575,7 @@ length.dm_zoomed <- function(x) {
 
 #' @export
 `length<-.dm` <- function(x, value) {
+  dm_local_error_call()
   abort_update_not_supported()
 }
 
@@ -658,8 +676,7 @@ src_tbls_impl <- function(dm, quiet = FALSE) {
 #' Materialize
 #'
 #' @description
-#' `compute()` materializes all tables in a `dm` to new temporary
-#' tables on the database.
+#' `compute()` materializes all tables in a `dm` to new temporary tables on the database.
 #'
 #' @details
 #' Called on a `dm` object, these methods create a copy of all tables in the `dm`.
@@ -694,7 +711,7 @@ src_tbls_impl <- function(dm, quiet = FALSE) {
 #'   class()
 compute.dm <- function(x, ..., temporary = TRUE) {
   if (!isTRUE(temporary)) {
-    abort("`compute.dm()` does not support `temporary = FALSE`.")
+    cli::cli_abort("{.fun compute.dm} does not support {.code temporary = FALSE}.")
   }
 
   # for both dm and dm_zoomed
@@ -802,8 +819,7 @@ empty_dm <- function() {
 #' @param table One unquoted table name for `pull_tbl.dm()`, ignored for `pull_tbl.dm_zoomed()`.
 #' @inheritParams dm_get_tables
 #'
-#' @seealso [dm_deconstruct()] to generate code of the form
-#'   `pull_tbl(..., keyed = TRUE)` from an existing `dm` object.
+#' @seealso [dm_deconstruct()] to generate code of the form `pull_tbl(..., keyed = TRUE)` from an existing `dm` object.
 #'
 #' @return The requested table.
 #'
@@ -824,10 +840,11 @@ pull_tbl <- function(dm, table, ..., keyed = FALSE) {
 #' @export
 pull_tbl.dm <- function(dm, table, ..., keyed = FALSE) {
   check_dots_empty()
+  dm_local_error_call()
 
   # for both dm and dm_zoomed
   # FIXME: shall we issue a special error in case someone tries sth. like: `pull_tbl(dm_for_filter, c(t4, t3))`?
-  table_name <- as_string(enexpr(table))
+  table_name <- pull_tbl_table_name(enquo(table))
   if (table_name == "") {
     abort_no_table_provided()
   }
@@ -836,13 +853,18 @@ pull_tbl.dm <- function(dm, table, ..., keyed = FALSE) {
 
 #' @export
 pull_tbl.dm_zoomed <- function(dm, table, ..., keyed = FALSE) {
+  dm_local_error_call()
+
   if (isTRUE(keyed)) {
-    abort("`keyed = TRUE` not supported for zoomed dm objects.")
+    cli::cli_abort(
+      "{.code keyed = TRUE} not supported for zoomed dm objects.",
+      call = dm_error_call()
+    )
   }
 
   check_dots_empty()
 
-  table_name <- as_string(enexpr(table))
+  table_name <- pull_tbl_table_name(enquo(table))
   zoomed <- dm_get_zoom(dm)
   if (table_name == "") {
     if (nrow(zoomed) == 1) {
@@ -855,6 +877,15 @@ pull_tbl.dm_zoomed <- function(dm, table, ..., keyed = FALSE) {
   } else {
     zoomed$zoom[[1]]
   }
+}
+
+# A quosure is needed so that a table name embraced in a wrapper function is supported.
+# The missing argument is mapped to the empty string, because `as_name()` fails for it.
+pull_tbl_table_name <- function(table_quo) {
+  if (quo_is_missing(table_quo)) {
+    return("")
+  }
+  as_name(table_quo)
 }
 
 #' @export
@@ -875,14 +906,13 @@ as.list.dm_zoomed <- function(x, ...) {
 #' Get a glimpse of your `dm` object
 #'
 #' @inheritParams dm_get_tables
-#' @param width Controls the maximum number of columns on a line used in
-#'   printing. If `NULL`, `getOption("width")` will be consulted.
+#' @param width Controls the maximum number of columns on a line used in printing.
+#'   If `NULL`, `getOption("width")` will be consulted.
 #' @param ... Passed to [pillar::glimpse()].
 #'
 #' @description
-#' `glimpse()` provides an overview (dimensions, column data types, primary
-#' keys, etc.) of all tables included in the `dm` object. It will additionally
-#' print details about outgoing foreign keys for the child table.
+#' `glimpse()` provides an overview (dimensions, column data types, primary keys, etc.) of all tables included in the `dm` object.
+#' It will additionally print details about outgoing foreign keys for the child table.
 #'
 #' `glimpse()` is provided by the pillar package, and re-exported by \pkg{dm}.
 #'  See [pillar::glimpse()] for more details.

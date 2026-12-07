@@ -1,50 +1,27 @@
 Package: dm
 Title: Relational Data Models
-Version: 1.0.12.9016
-Date: 2026-02-22
-Authors@R: 
-    c(person(given = "Tobias",
-             family = "Schieferdecker",
-             role = "aut",
-             email = "tobias@cynkra.com"),
-      person(given = "Kirill",
-             family = "Müller",
-             role = c("aut", "cre"),
-             email = "kirill@cynkra.com",
-             comment = c(ORCID = "0000-0002-1416-3412")),
-      person(given = "Antoine",
-             family = "Fabri",
-             role = "ctb"),
-      person(given = "Darko",
-             family = "Bergant",
-             role = "aut",
-             email = "darko.bergant@gmail.com"),
-      person(given = "Katharina",
-             family = "Brunner",
-             role = "ctb"),
-      person(given = "James",
-             family = "Wondrasek",
-             role = "ctb"),
-      person(given = "Indrajeet",
-             family = "Patil",
-             comment = c(ORCID = "0000-0003-1995-6531"),
-             role = "ctb"),
-      person(given = "Maëlle",
-             family = "Salmon",
-             comment = c(ORCID = "0000-0002-2815-0399"),
-             role = "ctb"),
-      person(given = "energie360° AG",
-             role = "fnd",
-             email = "info@energie360.ch"),
-      person(given = "cynkra GmbH",
-             role = c("fnd", "cph"),
-             email = "mail@cynkra.com",
-             comment = c(ROR = "0335t7e62"))
-    )
-Description: Provides tools for working with multiple related
-    tables, stored as data frames or in a relational database.  Multiple
-    tables (data and metadata) are stored in a compound object, which can
-    then be manipulated with a pipe-friendly syntax.
+Version: 1.1.2.9025
+Date: 2026-12-03
+Authors@R: c(
+    person("Tobias", "Schieferdecker", , "tobias@cynkra.com", role = "aut"),
+    person("Kirill", "Müller", , "kirill@cynkra.com", role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0002-1416-3412")),
+    person("Antoine", "Fabri", role = "ctb"),
+    person("Darko", "Bergant", , "darko.bergant@gmail.com", role = "aut"),
+    person("Katharina", "Brunner", role = "ctb"),
+    person("James", "Wondrasek", role = "ctb"),
+    person("Indrajeet", "Patil", role = "ctb",
+           comment = c(ORCID = "0000-0003-1995-6531")),
+    person("Maëlle", "Salmon", role = "ctb",
+           comment = c(ORCID = "0000-0002-2815-0399")),
+    person("energie360° AG", , , "info@energie360.ch", role = "fnd"),
+    person("cynkra GmbH", , , "mail@cynkra.com", role = c("fnd", "cph"),
+           comment = c(ROR = "0335t7e62"))
+  )
+Description: Provides tools for working with multiple related tables,
+    stored as data frames or in a relational database.  Multiple tables
+    (data and metadata) are stored in a compound object, which can then be
+    manipulated with a pipe-friendly syntax.
 License: MIT + file LICENSE
 URL: https://dm.cynkra.com/, https://github.com/cynkra/dm
 BugReports: https://github.com/cynkra/dm/issues
@@ -56,7 +33,6 @@ Imports:
     backports,
     cli (>= 2.2.0),
     glue,
-    igraph (>= 2.2.0),
     lifecycle (>= 1.0.3),
     memoise,
     methods,
@@ -70,15 +46,17 @@ Suggests:
     colourpicker,
     covr,
     DBI (>= 1.2.0),
-    dbplyr (>= 2.3.4),
+    dbplyr (>= 2.6.0),
     DiagrammeR,
     DiagrammeRsvg,
     digest,
     duckdb (>= 0.4.0),
+    duckplyr,
     fansi,
     forcats,
     htmltools,
     htmlwidgets,
+    igraph (>= 2.2.0),
     jsonlite,
     keyring,
     knitr,
@@ -103,30 +81,33 @@ Suggests:
     tidyverse,
     waldo,
     withr
-Config/Needs/website:
-    brio,
-    bslib,
-    cynkra/cynkratemplate,
-    htmltools,
-    pagedown,
-    purrr,
-    rmarkdown,
-    whisker,
-    xml2
-Config/Needs/check: anthonynorth/roxyglobals
-Remotes: r-dbi/odbc
-RemotesInfo: https://github.com/cran/odbc/commit/c12831e0e1a9ac22bf6d0d4f898a581e55cf2a60
-VignetteBuilder: 
-    knitr
+VignetteBuilder:
+    knitr,
+    rmarkdown
 Config/autostyle/scope: line_breaks
 Config/autostyle/strict: true
+Config/comment/gha/extra-packages: Posit Package Manager publishes no
+    aarch64 Windows binaries, so windows-11-arm builds every dependency
+    from source: odbc's vendored nanodbc does not compile against the
+    aarch64 Rtools45, and duckdb bundles the whole DuckDB C++ engine
+    (duckplyr needs it). The parameter demotes a failed source build of
+    that one package to a warning and drops it from the plan; it is keyed
+    on the build failing, not on the platform, so every runner that has a
+    binary still checks against these. Safe because the check is written
+    for it: tests guard with skip_if_not_installed(), and rcc downgrades
+    RCMDCHECK_ERROR_ON to warning when a declared dependency is missing.
+    Same lever as duckdb/duckdb-r, explained in its
+    handbook/operations/ci/matrix/README.md.
+Config/gha/extra-packages: odbc=?ignore-build-errors,
+    duckdb=?ignore-build-errors, duckplyr=?ignore-build-errors
+Config/Needs/check: anthonynorth/roxyglobals
+Config/Needs/website: brio, bslib, cynkra/cynkratemplate, htmltools,
+    pagedown, purrr, rmarkdown, whisker, xml2
+Config/roxygen2/version: 8.1.2.9000
 Config/testthat/edition: 3
 Config/testthat/parallel: false
 Config/testthat/start-first: zzx-deprecated, flatten, dplyr, filter-dm,
     draw-dm, bind, rows-dm, learn
 Encoding: UTF-8
-Roxygen: list(
-      markdown = TRUE,
-      roclets = c("collate", "namespace", "rd", "roxyglobals::global_roclet")
-    )
-RoxygenNote: 7.3.3.9000
+Roxygen: list( markdown = TRUE, roclets = c("collate", "namespace", "rd",
+    "roxyglobals::global_roclet") )

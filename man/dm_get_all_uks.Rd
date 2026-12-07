@@ -24,9 +24,8 @@ A tibble with the following columns:
 }
 }
 \description{
-\code{dm_get_all_uks()} checks the \code{dm} object for unique keys
-(primary keys, explicit and implicit unique keys) and returns the tables and
-the respective unique key columns.
+\code{dm_get_all_uks()} checks the \code{dm} object for unique keys (primary keys, explicit and implicit unique keys)
+and returns the tables and the respective unique key columns.
 }
 \details{
 There are 3 kinds of unique keys:
@@ -43,13 +42,13 @@ dm_nycflights13() \%>\%
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other primary key functions: 
-\code{\link{dm_add_pk}()},
-\code{\link{dm_add_uk}()},
-\code{\link{dm_get_all_pks}()},
-\code{\link{dm_has_pk}()},
-\code{\link{dm_rm_pk}()},
-\code{\link{dm_rm_uk}()},
-\code{\link{enum_pk_candidates}()}
+Other primary key functions:
+\code{\link[=dm_add_pk]{dm_add_pk()}},
+\code{\link[=dm_add_uk]{dm_add_uk()}},
+\code{\link[=dm_get_all_pks]{dm_get_all_pks()}},
+\code{\link[=dm_has_pk]{dm_has_pk()}},
+\code{\link[=dm_rm_pk]{dm_rm_pk()}},
+\code{\link[=dm_rm_uk]{dm_rm_uk()}},
+\code{\link[=enum_pk_candidates]{enum_pk_candidates()}}
 }
 \concept{primary key functions}

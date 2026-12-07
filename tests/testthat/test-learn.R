@@ -491,47 +491,95 @@ test_that("dm_meta() contents", {
       arrange(!!!syms(names))
   }
 
-  expect_snapshot({
-    meta %>%
-      dm_select_tbl(-schemata) %>%
-      dm_zoom_to(table_constraints) %>%
-      filter(constraint_type %in% c("PRIMARY KEY", "FOREIGN KEY")) %>%
-      dm_update_zoomed() %>%
-      dm_get_tables() %>%
-      map(select, -any_of("column_default"), -contains("catalog"), -contains("schema")) %>%
-      map(collect) %>%
-      map(arrange_all_but_constraint_name) %>%
-      map(
-        ~ if ("constraint_name" %in% colnames(.x)) {
-          .x %>% mutate(constraint_name = as.integer(forcats::fct_inorder(constraint_name)))
-        } else {
-          .x
-        }
-      ) %>%
-      imap(
-        ~ if (is_mariadb(con_db) && .y == "columns") {
-          # mariadb output on autoincrement column is integer
-          # transform this to boolean
-          mutate(.x, is_autoincrement = as.logical(is_autoincrement))
-        } else {
-          .x
-        }
-      ) %>%
-      imap(
-        ~ if (is_mariadb(con_db) && .y == "table_constraints") {
-          # mariadb default action for delete_rule is RESTRICT (synonym for NO ACTION)
-          # https://mariadb.com/kb/en/foreign-keys/#constraints
-          mutate(.x, delete_rule = if_else(delete_rule == "RESTRICT", "NO ACTION", delete_rule))
-        } else {
-          .x
-        }
-      ) %>%
-      map(arrange_all) %>%
-      jsonlite::toJSON(pretty = TRUE) %>%
-      gsub(schema_name, "schema_name", .) %>%
-      gsub('(_catalog": ")[^"]*(")', "\\1catalog\\2", .) %>%
-      writeLines()
-  })
+  # `dm_meta()` reads the backend's own constraint metadata, and MariaDB names
+  # and enumerates its foreign keys differently from Postgres and MSSQL, which
+  # `constraint_name = fct_inorder()` then renumbers differently again.
+  # The normalizations below absorb the value-level differences but not that,
+  # so the snapshot is per-backend.
+  expect_snapshot(
+    variant = my_test_src_name,
+    {
+      meta %>%
+        dm_select_tbl(-schemata) %>%
+        dm_zoom_to(table_constraints) %>%
+        filter(constraint_type %in% c("PRIMARY KEY", "FOREIGN KEY")) %>%
+        dm_update_zoomed() %>%
+        dm_get_tables() %>%
+        map(select, -any_of("column_default"), -contains("catalog"), -contains("schema")) %>%
+        map(collect) %>%
+        map(arrange_all_but_constraint_name) %>%
+        map(
+          ~ if ("constraint_name" %in% colnames(.x)) {
+            .x %>% mutate(constraint_name = as.integer(forcats::fct_inorder(constraint_name)))
+          } else {
+            .x
+          }
+        ) %>%
+        imap(
+          ~ if (is_mariadb(con_db) && .y == "columns") {
+            # mariadb output on autoincrement column is integer
+            # transform this to boolean
+            mutate(.x, is_autoincrement = as.logical(is_autoincrement))
+          } else {
+            .x
+          }
+        ) %>%
+        imap(
+          ~ if (is_mariadb(con_db) && .y == "table_constraints") {
+            # mariadb default action for delete_rule is RESTRICT (synonym for NO ACTION)
+            # https://mariadb.com/kb/en/foreign-keys/#constraints
+            mutate(.x, delete_rule = if_else(delete_rule == "RESTRICT", "NO ACTION", delete_rule))
+          } else {
+            .x
+          }
+        ) %>%
+        map(arrange_all) %>%
+        jsonlite::toJSON(pretty = TRUE) %>%
+        gsub(schema_name, "schema_name", .) %>%
+        gsub('(_catalog": ")[^"]*(")', "\\1catalog\\2", .) %>%
+        writeLines()
+    }
+  )
+})
+
+# MariaDB and MySQL scope a constraint name to its table, so two tables in one schema
+# can each carry a constraint of the same name.
+# `dm_meta()` keys its tables on the constraint name, and has to hold up even then.
+test_that("dm_meta() keys hold when two tables share a constraint name", {
+  skip_if_src_not("maria")
+
+  con_db <- my_test_con()
+
+  schema_name <- paste0(sample(letters, 10, replace = TRUE), collapse = "")
+  schema_name_q <- DBI::dbQuoteIdentifier(con_db, schema_name)
+
+  DBI::dbExecute(con_db, paste0("CREATE SCHEMA ", schema_name_q))
+  withr::defer(try(DBI::dbExecute(con_db, paste0("DROP SCHEMA ", schema_name_q))))
+
+  # `u1` names an index, and an index name only has to be unique within its table.
+  DBI::dbExecute(
+    con_db,
+    paste0(
+      "CREATE TABLE ",
+      schema_name_q,
+      ".parent (a INT NOT NULL PRIMARY KEY, b INT NOT NULL, UNIQUE KEY u1 (b))"
+    )
+  )
+  DBI::dbExecute(
+    con_db,
+    paste0(
+      "CREATE TABLE ",
+      schema_name_q,
+      ".child (x INT NOT NULL PRIMARY KEY, y INT NOT NULL, UNIQUE KEY u1 (y),",
+      " FOREIGN KEY (y) REFERENCES ",
+      schema_name_q,
+      ".parent (b))"
+    )
+  )
+
+  meta <- dm_meta(con_db, schema = schema_name)
+  constraints <- dm_examine_constraints(meta, .progress = FALSE)
+  expect_true(all(constraints$is_key))
 })
 
 test_that("dm_from_con() with mariaDB", {

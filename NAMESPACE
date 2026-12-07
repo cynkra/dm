@@ -266,6 +266,7 @@ export(dm_examine_constraints)
 export(dm_filter)
 export(dm_financial)
 export(dm_financial_sqlite)
+export(dm_flatten)
 export(dm_flatten_to_tbl)
 export(dm_from_con)
 export(dm_from_src)
@@ -355,13 +356,15 @@ import(tibble, except = c(data_frame))
 import(tidyr, except = c(extract))
 import(vctrs)
 importFrom(dplyr,"%>%")
-importFrom(grDevices,col2rgb)
-importFrom(grDevices,colors)
-importFrom(grDevices,rgb)
-importFrom(igraph,E)
-importFrom(igraph,V)
+importFrom(grDevices,
+  col2rgb,
+  colors,
+  rgb
+)
 importFrom(methods,is)
-importFrom(utils,head)
-importFrom(utils,packageVersion)
-importFrom(utils,str)
-importFrom(utils,tail)
+importFrom(utils,
+  head,
+  packageVersion,
+  str,
+  tail
+)
