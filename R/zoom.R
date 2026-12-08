@@ -24,11 +24,11 @@
 #' when using `dm_insert_zoomed()` or `dm_update_zoomed()`.
 #'
 #' Functions from `dplyr` that are supported for a `dm_zoomed`: [group_by()], [summarise()], [mutate()],
-#' [transmute()], [filter()], [select()], [rename()] and [ungroup()].
+#' [transmute()], [`filter()`][dplyr::filter()], [select()], [rename()] and [ungroup()].
 #' You can use these functions just like you would
 #' with a normal table.
 #'
-#' Calling [filter()] on a zoomed `dm` is different from calling [dm_filter()]:
+#' Calling [`filter()`][dplyr::filter()] on a zoomed `dm` is different from calling [dm_filter()]:
 #' only with the latter, the filter expression is added to the list of table filters stored in the dm.
 #'
 #' Furthermore, different `join()`-variants from \pkg{dplyr} are also supported,
