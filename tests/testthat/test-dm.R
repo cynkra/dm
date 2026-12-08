@@ -299,6 +299,7 @@ test_that("as_dm() and dm() name classes that contain braces", {
 })
 
 test_that("as_dm() and dm() accept lazy tables that are not `tbl_sql`", {
+  skip_if_instrumented_validation()
   skip_if_not_installed("dbplyr")
 
   lazy <- dbplyr::lazy_frame(id = 1, v = 2, con = dbplyr::simulate_postgres())
@@ -316,13 +317,17 @@ test_that("as_dm() and dm() accept lazy tables that are not `tbl_sql`", {
   expect_identical(pull_tbl(my_dm, a), lazy)
 })
 
-test_that("as_dm() and dm() accept two-dimensional objects and survive a failing `dim()`", {
+test_that("as_dm() and dm() accept two-dimensional objects", {
+  skip_if_instrumented_validation()
+
   tbl <- structure(list(), class = c("my_backend", "tbl"))
   expect_identical(dm_get_tables(dm(a = tbl))$a, tbl)
 
   mat <- matrix(1:4, nrow = 2)
   expect_identical(dm_get_tables(as_dm(list(a = mat)))$a, mat)
+})
 
+test_that("as_dm() and dm() survive a failing `dim()`", {
   registerS3method("dim", "dm_test_no_dim", function(x) stop("no dim"))
   expect_error(
     as_dm(list(a = structure(list(), class = "dm_test_no_dim"))),

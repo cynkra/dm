@@ -60,3 +60,16 @@ suppress_mssql_warning <- function(code) {
     code
   }
 }
+
+# Detects the CI build that uncomments the "# INSTRUMENT: validate" lines,
+# in which every constructed dm is checked with dm_validate().
+is_instrumented_validation <- function() {
+  any(grepl("dm_validate", deparse(body(dm_from_def)), fixed = TRUE))
+}
+
+skip_if_instrumented_validation <- function() {
+  skip_if(
+    is_instrumented_validation(),
+    "constructors accept more than dm_validate() does"
+  )
+}
