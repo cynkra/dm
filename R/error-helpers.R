@@ -248,6 +248,28 @@ abort_what_a_weird_object <- function(class) {
   )
 }
 
+abort_not_a_table <- function(names, classes, list_hint = FALSE) {
+  # The element names and classes are user input and may contain braces.
+  # The bullets refer to them by index, so that cli substitutes them as data
+  # and never parses them as markup.
+  idx <- seq_along(names)
+  bullets <- set_names(
+    paste0("Element {tick(names[[", idx, "]])} is of class {.cls {classes[[", idx, "]]}}."),
+    rep("x", length(names))
+  )
+  if (list_hint) {
+    bullets <- c(
+      bullets,
+      i = "Use {.code dm(!!!x)} or {.code as_dm(x)} to create a dm from a list of tables."
+    )
+  }
+  cli::cli_abort(
+    c("All tables in a {.cls dm} must be data frames or lazy tables.", bullets),
+    class = dm_error_full("not_a_table"),
+    call = dm_error_call()
+  )
+}
+
 abort_squash_limited <- function(func = "dm_flatten_to_tbl", recursive_arg = ".recursive") {
   cli::cli_abort(
     "Recursive flattening only supports {.fn left_join}, {.fn inner_join}, or {.fn full_join}.",
