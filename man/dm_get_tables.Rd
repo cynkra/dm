@@ -22,7 +22,7 @@ for an existing dm object, and \code{vignette("tech-dm-keyed")} for details.}
 A named list with the tables (data frames or lazy tables) constituting the \code{dm}.
 }
 \description{
-\code{dm_get_tables()} returns a named list of \pkg{dplyr} \link{tbl} objects of a \code{dm} object.
+\code{dm_get_tables()} returns a named list of \pkg{dplyr} \link[dplyr:tbl]{tbl} objects of a \code{dm} object.
 }
 \examples{
 dm_nycflights13() \%>\%
