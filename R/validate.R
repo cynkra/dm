@@ -1,6 +1,38 @@
 # Run at installation time
 boilerplate <- new_dm_def()
 
+# The strict predicate of `dm_validate()`:
+# tables that every dm operation is known to support.
+is_valid_table <- function(x) {
+  inherits(x, "data.frame") || inherits(x, "tbl_sql")
+}
+
+# The loose predicate of the checking constructors:
+# they reject only what is clearly not a table.
+# Lazy tables of other backends, such as `dbplyr::lazy_frame()`, dtplyr or arrow,
+# are not `tbl_sql` but have always given a working dm.
+# A failing `dim()` method means that the object is not a table.
+is_table_like <- function(x) {
+  is.data.frame(x) ||
+    inherits(x, "tbl") ||
+    tryCatch(length(dim(x)) == 2, error = function(e) FALSE)
+}
+
+# `new_dm()` is documented as unchecked and builds a dm from anything,
+# which then fails later with an unrelated error.
+# The checking constructors call this first.
+check_tables <- function(tables, names = names2(tables)) {
+  bad <- which(!map_lgl(unname(tables), is_table_like))
+  if (length(bad) > 0) {
+    abort_not_a_table(
+      names[bad],
+      map_chr(tables[bad], ~ class(.x)[[1]]),
+      list_hint = any(map_lgl(tables[bad], is_bare_list))
+    )
+  }
+  invisible(tables)
+}
+
 #' Validator
 #'
 #' `dm_validate()` checks the internal consistency of a `dm` object.
@@ -37,7 +69,7 @@ dm_validate <- function(x) {
 
   check_df_structure(def, boilerplate, "dm definition")
 
-  if (!all(map_lgl(def$data, ~ inherits(., "data.frame") || inherits(., "tbl_sql")))) {
+  if (!all(map_lgl(def$data, is_valid_table))) {
     abort_dm_invalid(
       "Not all entries in `def$data` are of class `data.frame` or `tbl_dbi`. Check `dm_get_tables()`."
     )

@@ -250,9 +250,98 @@ test_that("as_dm() rejects non-list objects", {
   })
 })
 
+test_that("as_dm() and dm() reject elements that are not tables (#2197, #1248)", {
+  expect_snapshot(error = TRUE, {
+    as_dm(list(a = tibble(x = 1), b = 1, c = list(tibble(y = 1))))
+    as_dm(list(tibble(x = 1), NULL))
+    dm(a = tibble(x = 1), b = 1)
+    dm(list(tibble(x = 1), tibble(y = 1)))
+  })
+
+  expect_error(
+    as_dm(list("{a}" = 1)),
+    class = dm_error("not_a_table")
+  )
+  expect_error(
+    dm(a = NULL),
+    class = dm_error("not_a_table")
+  )
+  expect_error(
+    dm(NULL),
+    class = dm_error("not_a_table")
+  )
+  expect_error(
+    dm(a = mean),
+    class = dm_error("not_a_table")
+  )
+
+  tbls <- list(a = tibble(x = 1), b = data.frame(y = 1))
+  expect_identical(dm_get_tables(as_dm(tbls)), dm_get_tables(new_dm(tbls)))
+})
+
+test_that("as_dm() accepts lazy tables", {
+  skip_if_not_installed("dbplyr")
+  skip_if_not_installed("duckdb")
+
+  con <- DBI::dbConnect(duckdb::duckdb())
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+  lazy <- dplyr::copy_to(con, tibble(x = 1), "a")
+
+  expect_silent(dm_validate(as_dm(list(a = lazy))))
+  expect_silent(dm_validate(dm(a = lazy)))
+})
+
+test_that("as_dm() and dm() name classes that contain braces", {
+  expect_snapshot(error = TRUE, {
+    dm(a = structure(list(), class = "we{ird"))
+    as_dm(list(a = structure(list(), class = c("{.emph x}", "y"))))
+  })
+})
+
+test_that("as_dm() and dm() accept lazy tables that are not `tbl_sql`", {
+  skip_if_instrumented_validation()
+  skip_if_not_installed("dbplyr")
+
+  lazy <- dbplyr::lazy_frame(id = 1, v = 2, con = dbplyr::simulate_postgres())
+  expect_false(inherits(lazy, "tbl_sql"))
+  expect_identical(dm_get_tables(dm(a = lazy))$a, lazy)
+  expect_identical(dm_get_tables(as_dm(list(a = lazy)))$a, lazy)
+
+  tbl_lazy <- dbplyr::tbl_lazy(tibble(id = 1, v = 2))
+  expect_false(inherits(tbl_lazy, "tbl_sql"))
+  expect_identical(dm_get_tables(dm(a = tbl_lazy))$a, tbl_lazy)
+  expect_identical(dm_get_tables(as_dm(list(a = tbl_lazy)))$a, tbl_lazy)
+
+  my_dm <- dm_add_pk(dm(a = lazy), a, id)
+  expect_identical(dm_get_all_pks(my_dm)$table, "a")
+  expect_identical(pull_tbl(my_dm, a), lazy)
+})
+
+test_that("as_dm() and dm() accept two-dimensional objects", {
+  skip_if_instrumented_validation()
+
+  tbl <- structure(list(), class = c("my_backend", "tbl"))
+  expect_identical(dm_get_tables(dm(a = tbl))$a, tbl)
+
+  mat <- matrix(1:4, nrow = 2)
+  expect_identical(dm_get_tables(as_dm(list(a = mat)))$a, mat)
+})
+
+test_that("as_dm() and dm() survive a failing `dim()`", {
+  registerS3method("dim", "dm_test_no_dim", function(x) stop("no dim"))
+  expect_error(
+    as_dm(list(a = structure(list(), class = "dm_test_no_dim"))),
+    class = dm_error("not_a_table")
+  )
+})
+
 test_that("creation of empty `dm` works", {
   expect_true(
     is_empty(dm())
+  )
+
+  expect_true(
+    is_empty(as_dm(list()))
   )
 
   expect_true(

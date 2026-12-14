@@ -129,6 +129,13 @@
       Error in `abort_what_a_weird_object()`:
       ! Don't know how to determine table source for object of class <monster>.
     Code
+      abort_not_a_table(c("x", "y"), c("numeric", "list"))
+    Condition
+      Error in `abort_not_a_table()`:
+      ! All tables in a <dm> must be data frames or lazy tables.
+      x Element `x` is of class <numeric>.
+      x Element `y` is of class <list>.
+    Code
       abort_not_same_src()
     Condition
       Error in `abort_not_same_src()`:

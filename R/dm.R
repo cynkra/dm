@@ -53,6 +53,8 @@ dm <- function(
   .name_repair = c("check_unique", "unique", "universal", "minimal"),
   .quiet = FALSE
 ) {
+  dm_local_error_call()
+
   quos <- enquos(...)
   names <- names2(quos)
 
@@ -79,7 +81,10 @@ dm <- function(
   # FIXME: check not zoomed, prettier
   stopifnot(names2(quos)[is_dm] == "")
 
-  dm_tbl <- dm_impl(dots[!is_dm], names(quos_auto_name(quos[!is_dm])))
+  tbl_names <- names(quos_auto_name(quos[!is_dm]))
+  check_tables(dots[!is_dm], tbl_names)
+
+  dm_tbl <- dm_impl(dots[!is_dm], tbl_names)
   def <- dm_bind_impl(c(dots[is_dm], list(dm_tbl)), .name_repair, .quiet, repair_arg = "")
 
   # Validation occurs in CI/CD
@@ -309,6 +314,7 @@ as_dm <- function(x, ...) {
 
 #' @export
 as_dm.default <- function(x, ...) {
+  dm_local_error_call()
   check_dots_empty()
 
   if (!is.list(x) || is.object(x)) {
@@ -317,6 +323,8 @@ as_dm.default <- function(x, ...) {
 
   # Automatic name repair
   names(x) <- vec_as_names(names2(x), repair = "unique")
+  check_tables(x)
+
   new_dm(x)
 }
 
