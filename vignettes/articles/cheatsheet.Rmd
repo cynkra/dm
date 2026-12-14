@@ -376,7 +376,6 @@ create_figure(
   src = "pull-keyed.svg",
   caption = "```r\ndm1 |>
   pull_tbl(
-dm1,
 green_df,
 keyed = TRUE
 )\n```\n"
