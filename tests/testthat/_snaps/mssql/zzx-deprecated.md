@@ -1,7 +1,7 @@
 # dm_squash_to_tbl() deprecation warning is correct
 
     Code
-      dm_squash_to_tbl(dm_for_flatten(), fact)
+      arrange(dm_squash_to_tbl(dm_for_flatten(), fact), pick(everything()))
     Condition
       Warning:
       `dm_squash_to_tbl()` was deprecated in dm 1.0.0.
