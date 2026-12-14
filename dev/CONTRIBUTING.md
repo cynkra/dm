@@ -59,10 +59,6 @@ help you write a unit test, if needed).
   syntax](https://cran.r-project.org/web/packages/roxygen2/vignettes/rd-formatting.html),
   for documentation.
 
-- We use a specific [branch of
-  downlit](https://github.com/r-lib/downlit/tree/f-readme-document) for
-  knitting the README.
-
 ### Testing
 
 - We use {testthat}.

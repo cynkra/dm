@@ -333,9 +333,7 @@
 
 - Switching to development version.
 
-## dm 1.1.2
-
-CRAN release: 2026-05-17
+## dm 1.1.2 (2026-05-17)
 
 ### Bug fixes
 
@@ -343,9 +341,7 @@ CRAN release: 2026-05-17
   ([@hadley](https://github.com/hadley),
   [\#2454](https://github.com/cynkra/dm/issues/2454)).
 
-## dm 1.1.1
-
-CRAN release: 2026-03-05
+## dm 1.1.1 (2026-03-05)
 
 ### Bug fixes
 
@@ -355,9 +351,7 @@ CRAN release: 2026-03-05
 
 - Remove spurious debugging output.
 
-## dm 1.1.0
-
-CRAN release: 2026-02-25
+## dm 1.1.0 (2026-02-25)
 
 ### Features
 
@@ -513,9 +507,7 @@ CRAN release: 2026-02-25
   its pipelines to up to 100 steps, splitting longer pipelines as needed
   ([\#2301](https://github.com/cynkra/dm/issues/2301)).
 
-## dm 1.0.12
-
-CRAN release: 2025-07-02
+## dm 1.0.12 (2025-07-02)
 
 ### Bug fixes
 
@@ -574,9 +566,7 @@ CRAN release: 2025-07-02
 - Fix compatibility with waldo \>= 0.6.0
   ([\#2240](https://github.com/cynkra/dm/issues/2240)).
 
-## dm 1.0.11
-
-CRAN release: 2024-11-25
+## dm 1.0.11 (2024-11-25)
 
 ### Features
 
@@ -605,9 +595,7 @@ CRAN release: 2024-11-25
 - Fix compatibility with waldo \>= 0.6.0
   ([\#2240](https://github.com/cynkra/dm/issues/2240)).
 
-## dm 1.0.10
-
-CRAN release: 2024-01-21
+## dm 1.0.10 (2024-01-21)
 
 ### Chore
 
@@ -622,9 +610,7 @@ CRAN release: 2024-01-21
   to avoid pillar dependency with roxygen2 7.3.0
   ([\#2179](https://github.com/cynkra/dm/issues/2179)).
 
-## dm 1.0.9
-
-CRAN release: 2024-01-08
+## dm 1.0.9 (2024-01-08)
 
 ### Features
 
@@ -640,9 +626,7 @@ CRAN release: 2024-01-08
   ([\#2148](https://github.com/cynkra/dm/issues/2148),
   [\#2155](https://github.com/cynkra/dm/issues/2155)).
 
-## dm 1.0.8
-
-CRAN release: 2023-11-02
+## dm 1.0.8 (2023-11-02)
 
 ### Bug fixes
 
@@ -697,9 +681,7 @@ CRAN release: 2023-11-02
 - Remove most skips from tests
   ([\#2052](https://github.com/cynkra/dm/issues/2052)).
 
-## dm 1.0.7
-
-CRAN release: 2023-10-24
+## dm 1.0.7 (2023-10-24)
 
 ### Features
 
@@ -859,9 +841,7 @@ CRAN release: 2023-10-24
 - Add ellipsis to `tbl_sum()` signature
   ([\#1941](https://github.com/cynkra/dm/issues/1941)).
 
-## dm 1.0.6
-
-CRAN release: 2023-07-21
+## dm 1.0.6 (2023-07-21)
 
 ### Bug fixes
 
@@ -941,9 +921,7 @@ CRAN release: 2023-07-21
 
 - Fix local tests ([\#1921](https://github.com/cynkra/dm/issues/1921)).
 
-## dm 1.0.5
-
-CRAN release: 2023-03-16
+## dm 1.0.5 (2023-03-16)
 
 ### Features
 
@@ -985,9 +963,7 @@ CRAN release: 2023-03-16
 - Make sure [dm](https://dm.cynkra.com/) passes “noSuggests” workflow
   ([\#1659](https://github.com/cynkra/dm/issues/1659)).
 
-## dm 1.0.4
-
-CRAN release: 2023-02-11
+## dm 1.0.4 (2023-02-11)
 
 ### Features
 
@@ -1068,17 +1044,13 @@ CRAN release: 2023-02-11
   ([@DavisVaughan](https://github.com/DavisVaughan),
   [\#1686](https://github.com/cynkra/dm/issues/1686)).
 
-## dm 1.0.3
-
-CRAN release: 2022-10-12
+## dm 1.0.3 (2022-10-12)
 
 ### Chore
 
 - Avoid running example without database connection.
 
-## dm 1.0.2
-
-CRAN release: 2022-09-20
+## dm 1.0.2 (2022-09-20)
 
 ### Features
 
@@ -1122,9 +1094,7 @@ CRAN release: 2022-09-20
   [`dm_rows_update()`](https://dm.cynkra.com/dev/reference/rows-dm.md)
   test ([\#1437](https://github.com/cynkra/dm/issues/1437)).
 
-## dm 1.0.1
-
-CRAN release: 2022-08-06
+## dm 1.0.1 (2022-08-06)
 
 ### Features
 
@@ -1140,9 +1110,7 @@ CRAN release: 2022-08-06
   [`dm_gui()`](https://dm.cynkra.com/dev/reference/dm_gui.md), generate
   better code ([\#1353](https://github.com/cynkra/dm/issues/1353)).
 
-## dm 1.0.0
-
-CRAN release: 2022-07-21
+## dm 1.0.0 (2022-07-21)
 
 ### Features
 
@@ -1315,9 +1283,7 @@ CRAN release: 2022-07-21
 - Tests for datamodelr code
   ([\#1215](https://github.com/cynkra/dm/issues/1215)).
 
-## dm 0.3.0
-
-CRAN release: 2022-07-06
+## dm 0.3.0 (2022-07-06)
 
 ### Features
 
@@ -1493,9 +1459,7 @@ CRAN release: 2022-07-06
   ([\#1091](https://github.com/cynkra/dm/issues/1091),
   [\#1136](https://github.com/cynkra/dm/issues/1136)).
 
-## dm 0.2.8
-
-CRAN release: 2022-04-08
+## dm 0.2.8 (2022-04-08)
 
 ### Features
 
@@ -1539,9 +1503,7 @@ CRAN release: 2022-04-08
 - Require rlang 1.0.1
   ([\#840](https://github.com/cynkra/dm/issues/840)).
 
-## dm 0.2.7
-
-CRAN release: 2022-02-03
+## dm 0.2.7 (2022-02-03)
 
 ### Features
 
@@ -1598,9 +1560,7 @@ CRAN release: 2022-02-03
 - Simplify database checks on GitHub Actions
   ([\#712](https://github.com/cynkra/dm/issues/712)).
 
-## dm 0.2.6
-
-CRAN release: 2021-11-21
+## dm 0.2.6 (2021-11-21)
 
 ### Features
 
@@ -1650,9 +1610,7 @@ CRAN release: 2021-11-21
 - Fix compatibility with dplyr 1.0.8
   ([\#698](https://github.com/cynkra/dm/issues/698)).
 
-## dm 0.2.5
-
-CRAN release: 2021-10-15
+## dm 0.2.5 (2021-10-15)
 
 ### Features
 
@@ -1723,9 +1681,7 @@ CRAN release: 2021-10-15
 - Adapt MSSQL tests to testthat update
   ([\#648](https://github.com/cynkra/dm/issues/648)).
 
-## dm 0.2.4
-
-CRAN release: 2021-09-30
+## dm 0.2.4 (2021-09-30)
 
 ### Features
 
@@ -1787,9 +1743,7 @@ CRAN release: 2021-09-30
 - Add CI run for validating all new `dm` objects
   ([\#597](https://github.com/cynkra/dm/issues/597)).
 
-## dm 0.2.3
-
-CRAN release: 2021-06-20
+## dm 0.2.3 (2021-06-20)
 
 ### Bug fixes
 
@@ -1808,9 +1762,7 @@ CRAN release: 2021-06-20
 
 - Skip examples that might require internet access on non-CI platforms.
 
-## dm 0.2.2
-
-CRAN release: 2021-06-13
+## dm 0.2.2 (2021-06-13)
 
 ### Features
 
@@ -1835,9 +1787,7 @@ CRAN release: 2021-06-13
   ([\#566](https://github.com/cynkra/dm/issues/566),
   [@moodymudskipper](https://github.com/moodymudskipper)).
 
-## dm 0.2.1
-
-CRAN release: 2021-05-11
+## dm 0.2.1 (2021-05-11)
 
 ### Breaking changes
 
@@ -1894,9 +1844,7 @@ CRAN release: 2021-05-11
   S3 dispatch more costly. Relying on an internal `"version"` attribute
   instead ([\#547](https://github.com/cynkra/dm/issues/547)).
 
-## dm 0.2.0
-
-CRAN release: 2021-05-03
+## dm 0.2.0 (2021-05-03)
 
 ### Breaking changes
 
@@ -1947,9 +1895,7 @@ CRAN release: 2021-05-03
   enumerates column in the order they apper in the table
   ([\#335](https://github.com/cynkra/dm/issues/335)).
 
-## dm 0.1.13
-
-CRAN release: 2021-04-25
+## dm 0.1.13 (2021-04-25)
 
 ### Features
 
@@ -1994,9 +1940,7 @@ CRAN release: 2021-04-25
 - Test DuckDB on GitHub Actions
   ([\#498](https://github.com/cynkra/dm/issues/498)).
 
-## dm 0.1.12
-
-CRAN release: 2021-02-15
+## dm 0.1.12 (2021-02-15)
 
 - [`dm_from_src()`](https://dm.cynkra.com/dev/reference/dm_from_src.md)
   gains `dbname` argument for MSSQL
@@ -2010,9 +1954,7 @@ CRAN release: 2021-02-15
   ([\#478](https://github.com/cynkra/dm/issues/478),
   [@pachamaltese](https://github.com/pachamaltese)).
 
-## dm 0.1.10
-
-CRAN release: 2021-01-07
+## dm 0.1.10 (2021-01-07)
 
 - Columns with missing values are no longer primary keys
   ([\#469](https://github.com/cynkra/dm/issues/469)).
@@ -2025,9 +1967,7 @@ CRAN release: 2021-01-07
 - Fix compatibility with testthat 3.0.1
   ([\#457](https://github.com/cynkra/dm/issues/457)).
 
-## dm 0.1.9
-
-CRAN release: 2020-11-18
+## dm 0.1.9 (2020-11-18)
 
 - New
   [`vignette("howto-dm-copy", package = "dm")`](https://dm.cynkra.com/dev/articles/howto-dm-copy.md)
@@ -2046,9 +1986,7 @@ CRAN release: 2020-11-18
   [@pachamaltese](https://github.com/pachamaltese)).
 - Use testthat 3e ([\#455](https://github.com/cynkra/dm/issues/455)).
 
-## dm 0.1.7
-
-CRAN release: 2020-09-02
+## dm 0.1.7 (2020-09-02)
 
 - Bump RMariaDB required version to 1.0.10 to work around timeout with
   `R CMD check`.
@@ -2056,9 +1994,7 @@ CRAN release: 2020-09-02
   accepts `schema` argument for MSSQL databases
   ([\#367](https://github.com/cynkra/dm/issues/367)).
 
-## dm 0.1.6
-
-CRAN release: 2020-07-29
+## dm 0.1.6 (2020-07-30)
 
 ### Breaking changes
 
@@ -2107,9 +2043,7 @@ CRAN release: 2020-07-29
 - Fix database tests on CI
   ([\#416](https://github.com/cynkra/dm/issues/416)).
 
-## dm 0.1.5
-
-CRAN release: 2020-07-03
+## dm 0.1.5 (2020-07-03)
 
 ### Features
 
@@ -2145,9 +2079,7 @@ CRAN release: 2020-07-03
   [@pat-s](https://github.com/pat-s)).
 - Testing packages with all “Suggests” uninstalled.
 
-## dm 0.1.4
-
-CRAN release: 2020-06-07
+## dm 0.1.4 (2020-06-07)
 
 ### Features
 
@@ -2200,9 +2132,7 @@ CRAN release: 2020-06-07
 - Use GitHub Actions ([\#369](https://github.com/cynkra/dm/issues/369),
   [@pat-s](https://github.com/pat-s)).
 
-## dm 0.1.3
-
-CRAN release: 2020-05-25
+## dm 0.1.3 (2020-05-25)
 
 - Avoid
   [`src_sqlite()`](https://dplyr.tidyverse.org/reference/defunct.html)
@@ -2217,9 +2147,7 @@ CRAN release: 2020-05-25
   ([\#339](https://github.com/cynkra/dm/issues/339)).
 - Fix compatibility with dplyr 1.0.0.
 
-## dm 0.1.2
-
-CRAN release: 2020-05-04
+## dm 0.1.2 (2020-05-04)
 
 ### Features
 
@@ -2333,9 +2261,7 @@ CRAN release: 2020-05-04
 - Expand definitions of deprecated functions
   ([\#204](https://github.com/cynkra/dm/issues/204)).
 
-## dm 0.1.1
-
-CRAN release: 2020-03-12
+## dm 0.1.1 (2020-03-12)
 
 - Implement `format.dm()`.
 - Adapt to tidyselect 1.0.0

@@ -96,7 +96,7 @@ accounts <- tbl(my_db, "accounts")
 #> ! object 'my_db' not found
 
 my_manual_dm <- dm(loans, accounts)
-#> Error in `map()` at dm/R/dm.R:59:3:
+#> Error in `map()` at dm/R/dm.R:61:3:
 #> ℹ In index: 1.
 #> Caused by error:
 #> ! object 'loans' not found
@@ -186,7 +186,7 @@ trans <- tbl(my_db, "trans")
 
 my_dm_keys %>%
   dm(trans)
-#> Error in `map()` at dm/R/dm.R:59:3:
+#> Error in `map()` at dm/R/dm.R:61:3:
 #> ℹ In index: 1.
 #> Caused by error:
 #> ! object 'my_dm_keys' not found
@@ -258,7 +258,7 @@ my_dm_keys
 my_dm_trans <-
   my_dm_keys %>%
   dm(trans)
-#> Error in `map()` at dm/R/dm.R:59:3:
+#> Error in `map()` at dm/R/dm.R:61:3:
 #> ℹ In index: 1.
 #> Caused by error:
 #> ! object 'my_dm_keys' not found

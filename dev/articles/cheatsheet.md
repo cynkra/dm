@@ -248,7 +248,6 @@ root = green_df
 ``` r
 dm1 |>
   pull_tbl(
-dm1,
 green_df,
 keyed = TRUE
 )
