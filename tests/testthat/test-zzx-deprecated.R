@@ -383,7 +383,10 @@ test_that("default_local_src() works", {
 
 test_that("dm_squash_to_tbl() deprecation warning is correct", {
   # Test that the deprecation warning shows the correct parameter name .recursive
+  # A database returns the rows of a join in no guaranteed order.
+  # DuckDB 2.0.1 returns them reversed against the snapshot recorded earlier,
+  # so sort before printing.
   expect_snapshot(variant = my_test_src_name, {
-    dm_squash_to_tbl(dm_for_flatten(), fact)
+    arrange(dm_squash_to_tbl(dm_for_flatten(), fact), pick(everything()))
   })
 })
