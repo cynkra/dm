@@ -69,19 +69,33 @@ check_new_tbls <- function(dm, tbls) {
 #' dm_nycflights13() %>%
 #'   dm_mutate_tbl(flights = nycflights13::flights[1:3, ])
 dm_mutate_tbl <- function(dm, ...) {
+  dm_local_error_call()
   check_not_zoomed(dm)
 
   old_names <- src_tbls_impl(dm)
 
   new_tables <- list2(...)
-  stopifnot(is_named(new_tables))
+  if (!is_named(new_tables)) {
+    abort_only_named_args("dm_mutate_tbl", "the tables to update")
+  }
 
   new_names <- names(new_tables)
-  stopifnot(new_names %in% old_names)
+  unknown_names <- setdiff(new_names, old_names)
+  if (has_length(unknown_names)) {
+    abort_table_not_in_dm(unknown_names, old_names)
+  }
 
   old_tables <- dm_get_tables_impl(dm)
 
-  stopifnot(identical(map(new_tables, colnames), map(old_tables[new_names], colnames)))
+  new_colnames <- map(new_tables, colnames)
+  old_colnames <- map(old_tables[new_names], colnames)
+  is_mismatch <- !map2_lgl(new_colnames, old_colnames, identical)
+  if (any(is_mismatch)) {
+    # Reporting only the first offending table keeps the message short,
+    # the next one surfaces once this one is fixed.
+    idx <- which(is_mismatch)[[1]]
+    abort_tbl_colnames_changed(new_names[[idx]], old_colnames[[idx]], new_colnames[[idx]])
+  }
 
   old_tables[new_names] <- new_tables
 

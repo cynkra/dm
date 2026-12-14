@@ -91,3 +91,43 @@
         dm::dm_add_pk(dim_3, dim_3_pk) %>%
         dm::dm_add_pk(dim_4, dim_4_pk)
 
+# dm_mutate_tbl() reports invalid input with informative errors (#859)
+
+    Code
+      dm_mutate_tbl(my_dm, tibble(x = 1L, y = "a"))
+    Condition
+      Error in `dm_mutate_tbl()`:
+      ! All `...` arguments must be named. The names represent the tables to update.
+    Code
+      dm_mutate_tbl(my_dm, a = tibble(x = 1L, y = "a"), tibble(z = 2))
+    Condition
+      Error in `dm_mutate_tbl()`:
+      ! All `...` arguments must be named. The names represent the tables to update.
+    Code
+      dm_mutate_tbl(my_dm, c = tibble(z = 2), a = tibble(x = 1L, y = "a"), e = tibble(
+        z = 3))
+    Condition
+      Error in `dm_mutate_tbl()`:
+      ! Table c and e not in <dm> object. Available table names: a and b.
+    Code
+      dm_mutate_tbl(my_dm, a = tibble(x = 1L, y = "a", foo = 1))
+    Condition
+      Error in `dm_mutate_tbl()`:
+      ! Can't change the column names of table a.
+      i Expected column names: x and y.
+      x Actual column names: x, y, and foo.
+    Code
+      dm_mutate_tbl(my_dm, a = tibble(y = "a", x = 1L))
+    Condition
+      Error in `dm_mutate_tbl()`:
+      ! Can't change the column names of table a.
+      i Expected column names: x and y.
+      x Actual column names: y and x.
+    Code
+      dm_mutate_tbl(my_dm, b = tibble(z = 2), a = tibble(x = 1L))
+    Condition
+      Error in `dm_mutate_tbl()`:
+      ! Can't change the column names of table a.
+      i Expected column names: x and y.
+      x Actual column names: x.
+
