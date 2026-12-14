@@ -593,6 +593,10 @@ test_that("dm_from_con() with mariaDB", {
     dbname = "Financial_ijs",
     host = "relational.fel.cvut.cz"
   )
+  # RMariaDB warns about a connection that is garbage-collected while open.
+  # From 1.4.0 it signals that warning in the next call into the package,
+  # which on the MariaDB and MySQL sources is an unrelated later test.
+  withr::defer(DBI::dbDisconnect(my_db))
   my_dm <- dm_from_con(my_db, learn_keys = TRUE)
   expect_snapshot(dm::dm_get_all_fks(my_dm))
   expect_snapshot(dm::dm_get_all_pks(my_dm))
