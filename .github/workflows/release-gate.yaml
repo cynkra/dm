@@ -4,7 +4,6 @@
 # It takes the tarball from a run of R-CMD-check.yaml on the same commit.
 # Dispatch it by hand on the branch to release:
 # `gh workflow run release-gate.yaml --repo cynkra/dm --ref <branch>`.
-# Only on cynkra/dm: in a fork, the job is skipped.
 on:
   workflow_dispatch:
 
@@ -14,7 +13,6 @@ permissions: {}
 
 jobs:
   gate:
-    if: github.repository == 'cynkra/dm'
     uses: krlmlr/r-release-actions/.github/workflows/release-gate.yaml@main
     permissions:
       actions: read
