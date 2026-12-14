@@ -138,3 +138,20 @@
       `old$flights$col_tracker_zoom` is a character vector ('year', 'month', 'day', 'dep_time', 'sched_dep_time', ...)
       `new$flights$col_tracker_zoom` is NULL
 
+# waldo::compare() ignores the random table identifiers (#1387)
+
+    Code
+      waldo::compare(x, y)
+    Output
+      v No differences
+    Code
+      waldo::compare(x, build_dm(value = 2))
+    Output
+      old$a$data vs new$a$data
+                        x
+      - old$a$data[1, ] 1
+      + new$a$data[1, ] 2
+      
+      `old$a$data$x`: 1.0
+      `new$a$data$x`: 2.0
+
