@@ -1,5 +1,19 @@
 # Changelog
 
+## dm 1.1.2.9025
+
+### Chore
+
+- Auto-update from GitHub Actions
+  ([\#2553](https://github.com/cynkra/dm/issues/2553)).
+
+## dm 1.1.2.9024
+
+### Testing
+
+- Compare the datamodelr .dot snapshots as text
+  ([\#2551](https://github.com/cynkra/dm/issues/2551)).
+
 ## dm 1.1.2.9023
 
 ### Chore
