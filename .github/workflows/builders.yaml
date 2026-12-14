@@ -3,7 +3,6 @@
 # It builds nothing: it takes the tarball from a green run of R-CMD-check.yaml on the same commit.
 # Every upload is started by hand, because each one sends an email:
 # `gh workflow run builders.yaml --repo cynkra/dm --ref <branch> [-f dry-run=true]`.
-# Only on cynkra/dm: in a fork, the job is skipped.
 on:
   workflow_dispatch:
     inputs:
@@ -22,7 +21,6 @@ permissions: {}
 
 jobs:
   builders:
-    if: github.repository == 'cynkra/dm'
     uses: krlmlr/r-release-actions/.github/workflows/builders.yaml@main
     permissions:
       actions: read
