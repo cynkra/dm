@@ -301,3 +301,16 @@
       1 x     x_id    TRUE         
       2 y     x_id, z FALSE        
 
+# dm_add_pk() rejects renaming in column selections (#739)
+
+    Code
+      dm_add_pk(my_dm, parent, c(zz = pk))
+    Condition
+      Error in `dm_add_pk()`:
+      ! Can't rename variables in this context.
+    Code
+      dm_add_pk(my_dm, parent, c(pk, zz = b))
+    Condition
+      Error in `dm_add_pk()`:
+      ! Can't rename variables in this context.
+

@@ -280,6 +280,23 @@ test_that("bogus arguments are rejected", {
   })
 })
 
+test_that("dm_add_fk() rejects renaming in column selections (#739)", {
+  my_dm <-
+    dm(parent = tibble(pk = 1), child = tibble(fk = 1)) %>%
+    dm_add_pk(parent, pk)
+
+  expect_snapshot(error = TRUE, {
+    dm_add_fk(my_dm, child, fk, parent, c(zz = pk))
+    dm_add_fk(my_dm, child, c(zz = fk), parent, pk)
+    dm_add_fk(my_dm, child, fk, parent, all_of(c(fk = "pk")))
+  })
+
+  expect_identical(
+    dm_add_fk(my_dm, child, c(fk = fk), parent, c(pk = pk)),
+    dm_add_fk(my_dm, child, fk, parent, pk)
+  )
+})
+
 
 # all foreign keys --------------------------------------------------------------------
 

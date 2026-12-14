@@ -84,7 +84,9 @@ dm_add_fk <- function(
 
   table_obj <- tbl_impl(dm, table_name)
   col_expr <- enexpr(columns)
-  col_name <- names(eval_select_indices(col_expr, colnames(table_obj)))
+  # A key refers to existing columns by name.
+  # A renaming selection would store the new name, which is not a column of the table.
+  col_name <- names(eval_select_indices(col_expr, colnames(table_obj), allow_rename = FALSE))
 
   ref_table_obj <- tbl_impl(dm, ref_table_name)
   ref_col_expr <- enexpr(ref_columns)
@@ -97,7 +99,11 @@ dm_add_fk <- function(
 
     ref_col_name <- get_key_cols(ref_key)
   } else {
-    ref_col_name <- names(eval_select_indices(ref_col_expr, colnames(ref_table_obj)))
+    ref_col_name <- names(eval_select_indices(
+      ref_col_expr,
+      colnames(ref_table_obj),
+      allow_rename = FALSE
+    ))
   }
 
   # FIXME: COMPOUND:: Clean check with proper error message

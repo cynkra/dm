@@ -246,6 +246,19 @@
 
     A UK (`year`, `month`, `day`, `dep_time`, `sched_dep_time`, ... (19 total)) for table flights already exists, not adding UK.
 
+# dm_add_uk() rejects renaming in column selections (#739)
+
+    Code
+      dm_add_uk(my_dm, parent, c(zz = pk))
+    Condition
+      Error in `dm_add_uk()`:
+      ! Can't rename variables in this context.
+    Code
+      dm_add_uk(my_dm, parent, c(pk, zz = b))
+    Condition
+      Error in `dm_add_uk()`:
+      ! Can't rename variables in this context.
+
 # dm_get_all_uks() with table arg fails nicely
 
     object 'nyc_1_uk' not found

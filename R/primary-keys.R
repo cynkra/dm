@@ -67,7 +67,9 @@ dm_add_pk <- function(
 
   check_required(columns)
   col_expr <- enexpr(columns)
-  col_name <- names(eval_select_indices(col_expr, colnames(table)))
+  # A key refers to existing columns by name.
+  # A renaming selection would store the new name, which is not a column of the table.
+  col_name <- names(eval_select_indices(col_expr, colnames(table), allow_rename = FALSE))
 
   if (autoincrement && length(col_name) > 1L) {
     cli::cli_abort(c(

@@ -229,6 +229,24 @@
       Error in `dm_add_fk()`:
       ! `on_delete` must be one of "no_action" or "cascade", not "a".
 
+# dm_add_fk() rejects renaming in column selections (#739)
+
+    Code
+      dm_add_fk(my_dm, child, fk, parent, c(zz = pk))
+    Condition
+      Error in `dm_add_fk()`:
+      ! Can't rename variables in this context.
+    Code
+      dm_add_fk(my_dm, child, c(zz = fk), parent, pk)
+    Condition
+      Error in `dm_add_fk()`:
+      ! Can't rename variables in this context.
+    Code
+      dm_add_fk(my_dm, child, fk, parent, all_of(c(fk = "pk")))
+    Condition
+      Error in `dm_add_fk()`:
+      ! Can't rename variables in this context.
+
 # dm_get_all_fks() with parent_table arg
 
     Code
