@@ -185,9 +185,129 @@ dm_apply_filters <- function(dm) {
 dm_apply_filters_impl <- function(dm) {
   def <- dm_get_def(dm)
 
-  def$data <- map(def$table, ~ dm_get_filtered_table(dm, .))
+  data <- dm_propagate_filters(dm)
+  if (is.null(data)) {
+    data <- map(def$table, ~ dm_get_filtered_table(dm, .))
+  }
+  def$data <- data
 
   dm_reset_all_filters(dm_from_def(def))
+}
+
+# Computes the result of `dm_get_filtered_table()` for all tables at once.
+#
+# `dm_get_filtered_table()` rebuilds the graph and the join plan for each table,
+# and repeats the semi-joins that the plans of neighboring tables share.
+# Here, the graph is built once, and each direction of each edge is joined once:
+# the message from `u` to `v` is table `u`, reduced by the messages
+# from its other neighbors whose side holds a filtered table.
+# A table's result is reduced by the messages from all such neighbors.
+# Semi-joins commute, so this gives the same rows as the per-table plan.
+#
+# Returns `NULL` if a component with a filtered table is not a tree
+# (cycle, self-reference, or two foreign keys between the same tables),
+# so that `dm_get_filtered_table()` raises its error.
+dm_propagate_filters <- function(dm) {
+  def <- dm_get_def(dm)
+  tables <- def$table
+  data <- set_names(def$data, tables)
+
+  filtered <- unique(dm_get_filters_impl(dm)$table)
+  if (is_empty(filtered)) {
+    return(unname(data))
+  }
+
+  fks <- dm_get_all_fks_def_impl(def)
+
+  # Neighbors of each table, with the join columns seen from that table
+  adj <- set_names(rep(list(list()), length(tables)), tables)
+  # Tables with a self-reference or a second foreign key to the same table
+  not_simple <- character()
+  for (i in seq_len(nrow(fks))) {
+    child <- fks$child_table[[i]]
+    parent <- fks$parent_table[[i]]
+    if (child == parent || !is.null(adj[[child]][[parent]])) {
+      not_simple <- c(not_simple, child)
+      next
+    }
+    child_cols <- get_key_cols(fks$child_fk_cols[i])
+    parent_cols <- get_key_cols(fks$parent_key_cols[i])
+    adj[[child]][[parent]] <- set_names(parent_cols, child_cols)
+    adj[[parent]][[child]] <- set_names(child_cols, parent_cols)
+  }
+
+  # Only components with a filtered table change.
+  # They must be trees: one edge less than nodes.
+  affected <- character()
+  for (component in adj_components(adj)) {
+    if (any(component %in% filtered)) {
+      n_edges <- sum(lengths(adj[component])) / 2
+      if (n_edges >= length(component) || any(component %in% not_simple)) {
+        return(NULL)
+      }
+      affected <- c(affected, component)
+    }
+  }
+
+  # Does the side of `u`, as seen from its neighbor `v`, hold a filtered table?
+  side_cache <- new_environment()
+  side_has_filter <- function(u, v) {
+    key <- paste0(u, "\r", v)
+    out <- side_cache[[key]]
+    if (is.null(out)) {
+      others <- setdiff(names(adj[[u]]), v)
+      out <- u %in% filtered || some(others, side_has_filter, v = u)
+      side_cache[[key]] <- out
+    }
+    out
+  }
+
+  # Table `u`, reduced by all its filtered neighbors except `except`
+  reduce_table <- function(u, except = NULL) {
+    out <- data[[u]]
+    for (w in setdiff(names(adj[[u]]), except)) {
+      if (side_has_filter(w, u)) {
+        out <- semi_join(out, msg(w, u), by = adj[[u]][[w]])
+      }
+    }
+    out
+  }
+
+  msg_cache <- new_environment()
+  msg <- function(u, v) {
+    key <- paste0(u, "\r", v)
+    out <- msg_cache[[key]]
+    if (is.null(out)) {
+      out <- reduce_table(u, v)
+      msg_cache[[key]] <- out
+    }
+    out
+  }
+
+  data[affected] <- map(affected, reduce_table)
+  unname(data)
+}
+
+# Connected components of an adjacency list, as a list of character vectors
+adj_components <- function(adj) {
+  seen <- set_names(rep(FALSE, length(adj)), names(adj))
+  out <- list()
+  for (start in names(adj)) {
+    if (seen[[start]]) {
+      next
+    }
+    seen[[start]] <- TRUE
+    component <- start
+    queue <- start
+    while (length(queue) > 0) {
+      next_nodes <- setdiff(names(adj[[queue[[1]]]]), component)
+      queue <- c(queue[-1], next_nodes)
+      component <- c(component, next_nodes)
+      seen[next_nodes] <- TRUE
+    }
+    out <- c(out, list(component))
+  }
+  out
 }
 
 #' @rdname deprecated

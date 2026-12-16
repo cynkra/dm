@@ -147,6 +147,42 @@ test_that("get_all_filtered_connected() calculates the paths correctly", {
   # )
 })
 
+test_that("dm_propagate_filters() matches dm_get_filtered_table() for each table", {
+  # Legacy API
+  local_options(lifecycle_verbosity = "quiet")
+
+  # Only need to run for local sources
+  skip_if_remote_src()
+
+  per_table <- function(dm) {
+    map(dm_get_def(dm)$table, ~ dm_get_filtered_table(dm, .))
+  }
+  expect_same_rows <- function(dm) {
+    expect_equal(
+      map(dm_propagate_filters(dm), harmonize_tbl),
+      map(per_table(dm), harmonize_tbl)
+    )
+  }
+
+  # one filter, at the end, in the middle, two filters, filters in two components
+  expect_same_rows(dm_more_complex() %>% dm_filter(tf_1, a > 3))
+  expect_same_rows(dm_more_complex() %>% dm_filter(tf_4, TRUE))
+  expect_same_rows(dm_more_complex() %>% dm_filter(tf_2, TRUE) %>% dm_filter(tf_6, TRUE))
+  expect_same_rows(dm_more_complex() %>% dm_filter(tf_6, TRUE) %>% dm_filter(a, TRUE))
+  expect_same_rows(dm_for_filter() %>% dm_filter(tf_3, g == "five") %>% dm_filter(tf_6, TRUE))
+  expect_same_rows(dm_for_filter_rev() %>% dm_filter(tf_1, a < 8 & a > 3))
+
+  # cycle in a component without filters
+  expect_same_rows(
+    dm_for_filter_w_cycle() %>%
+      dm(tf_8 = tibble(r = 1)) %>%
+      dm_filter(tf_8, TRUE)
+  )
+
+  # cycle in a component with a filter: fall back to the per-table plan
+  expect_null(dm_propagate_filters(dm_for_filter_w_cycle() %>% dm_filter(tf_1, a > 3)))
+})
+
 test_that("legacy: we get unfiltered tables without dm_apply_filters()", {
   local_options(lifecycle_verbosity = "quiet")
 
