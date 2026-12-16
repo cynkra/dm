@@ -293,7 +293,9 @@ adj_components <- function(adj) {
   seen <- set_names(rep(FALSE, length(adj)), names(adj))
   out <- list()
   for (start in names(adj)) {
-    if (seen[[start]]) next
+    if (seen[[start]]) {
+      next
+    }
     seen[[start]] <- TRUE
     component <- start
     queue <- start
