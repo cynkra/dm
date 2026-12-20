@@ -185,9 +185,116 @@ dm_apply_filters <- function(dm) {
 dm_apply_filters_impl <- function(dm) {
   def <- dm_get_def(dm)
 
-  def$data <- map(def$table, ~ dm_get_filtered_table(dm, .))
+  def$data <- dm_propagate_filters(dm)
 
   dm_reset_all_filters(dm_from_def(def))
+}
+
+# Computes the result of `dm_get_filtered_table()` for all tables at once.
+#
+# The filtered tables and the tables on the paths between them
+# are computed one by one from the original tables.
+# Each other table then takes a single semi-join with its neighbor towards the filtered tables.
+# The order makes sure that this neighbor is final by then.
+dm_propagate_filters <- function(dm) {
+  def <- dm_get_def(dm)
+
+  filtered <- def$table[map_int(def$filters, vec_size) > 0]
+  # Without filters, all tables stay as they are, also if the data model has cycles
+  if (is_empty(filtered)) {
+    return(def$data)
+  }
+
+  tables <- dm_get_tables_impl(dm)
+  plan <- get_filter_plan(dm, filtered)
+
+  tables[names(plan$inside)] <- imap(plan$inside, ~ run_semi_joins(tables, .x)[[.y]])
+  tables <- run_semi_joins(tables, plan$outside)
+
+  unname(tables)
+}
+
+# Runs the semi-joins in `joins` in order:
+# each row reduces table `x` to its rows with a match in table `y`.
+run_semi_joins <- function(tables, joins) {
+  reduce(
+    seq_len(nrow(joins)),
+    function(tables, i) {
+      x <- joins$x[[i]]
+      tables[[x]] <- semi_join(tables[[x]], tables[[joins$y[[i]]]], by = joins$by[[i]])
+      tables
+    },
+    .init = tables
+  )
+}
+
+# The semi-joins for `dm_propagate_filters()`, in the form that `run_semi_joins()` expects.
+#
+# `inside`: for each filtered table and each table on a path between filtered tables,
+# the semi-joins along the paths from all filtered tables to it, as in `dm_get_filtered_table()`.
+# These do not build on each other's results:
+# that would save semi-joins, but repeat tables in the query of a lazy table.
+#
+# `outside`: for each other table, the semi-join with its neighbor towards the filtered tables,
+# sorted by the distance from them.
+#
+# Fails if the foreign keys in a component with a filtered table do not form a tree.
+# Components without a filtered table need no semi-joins.
+get_filter_plan <- function(dm, filtered) {
+  table_names <- src_tbls_impl(dm)
+  fks <- dm_get_all_fks_impl(dm, ignore_on_delete = TRUE)
+
+  # Both directions of each foreign key
+  joins <- fast_tibble(
+    x = c(fks$child_table, fks$parent_table),
+    y = c(fks$parent_table, fks$child_table),
+    by = c(
+      map2(fks$child_fk_cols, fks$parent_key_cols, ~ set_names(.y, .x)),
+      map2(fks$parent_key_cols, fks$child_fk_cols, ~ set_names(.y, .x))
+    )
+  )
+
+  graph <- graph_from_data_frame(
+    fks[c("child_table", "parent_table")],
+    directed = FALSE,
+    vertices = table_names
+  )
+
+  # Distances from the filtered tables to all tables, infinite across components
+  from_filtered <- graph_distances(graph, filtered)
+
+  # Each component with a filtered table must be a tree, with one edge less than it has nodes.
+  # Only then do the distances below tell the way to the filtered tables.
+  components <- map(filtered, ~ table_names[is.finite(from_filtered[.x, ])])
+  cyclic <- detect(components, ~ sum(fks$child_table %in% .x) >= length(.x))
+  if (!is.null(cyclic)) {
+    abort_no_cycles(graph_induced_subgraph(graph, cyclic))
+  }
+
+  # `y` is the neighbor of `x` towards the filtered tables
+  # if every filtered table in their component is closer to `y` than to `x`.
+  # Only the tables outside have such a neighbor.
+  towards_filtered <- map2_lgl(joins$x, joins$y, function(x, y) {
+    connected <- is.finite(from_filtered[, x])
+    any(connected) && all(from_filtered[connected, y] < from_filtered[connected, x])
+  })
+  # Distance of each table from the nearest filtered table
+  dist_to_filtered <- apply(from_filtered, 2, min)
+  outside <- vec_slice(joins, towards_filtered)
+  outside <- vec_slice(outside, order(dist_to_filtered[outside$x]))
+
+  # The other tables in a component with a filtered table
+  inside_tables <- setdiff(table_names[is.finite(dist_to_filtered)], outside$x)
+  inside_joins <- vec_slice(joins, joins$x %in% inside_tables & joins$y %in% inside_tables)
+
+  inside <- map(set_names(unique(inside_joins$x)), function(table) {
+    # Semi-joins towards `table`, the most distant first
+    from_table <- graph_distances(graph, table)[1, ]
+    towards <- vec_slice(inside_joins, from_table[inside_joins$x] < from_table[inside_joins$y])
+    vec_slice(towards, order(from_table[towards$y], decreasing = TRUE))
+  })
+
+  list(inside = inside, outside = outside)
 }
 
 #' @rdname deprecated
