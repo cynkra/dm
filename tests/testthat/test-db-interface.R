@@ -239,3 +239,10 @@ test_that("copy_dm_to(table_names = ) (#250)", {
   expect_equal(dbplyr::remote_name(dm_copy$x), "x1")
   expect_equal(dbplyr::remote_name(dm_copy$y), "y1")
 })
+
+test_that("copy_dm_to() copies tables with thousands of rows (#2467)", {
+  x <- tibble(a = 1:2500, b = paste0("row ", a))
+  dm_copy <- copy_dm_to(my_db_test_con(), dm(x))
+
+  expect_equal(arrange(collect(dm_copy$x), a), x)
+})

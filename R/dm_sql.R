@@ -30,6 +30,10 @@
 #' }
 #'
 #' @return Nested list of SQL statements.
+#'   For each table, the `load` component contains one or more `INSERT INTO` statements.
+#'   On SQL Server, each of these statements inserts at most 1000 rows,
+#'   on other databases there is one statement per table.
+#'   Run all of them, in order.
 #'
 #' @export
 #' @examplesIf rlang::is_installed(c("RSQLite", "dbplyr"))
@@ -518,6 +522,10 @@ ddl_get_fk_defs <- function(fks, con, table_names) {
   out
 }
 
+# SQL Server takes disproportionately long to compile larger `VALUES` lists,
+# and gives up on very large ones with error 8623, #2467
+mssql_load_chunk_size <- 1000L
+
 dml_tbl_load <- function(tbl_name, dm, table_names, pks, dest) {
   tbl <- collect(dm[[tbl_name]])
   if (nrow(tbl) == 0) {
@@ -528,6 +536,21 @@ dml_tbl_load <- function(tbl_name, dm, table_names, pks, dest) {
   mssql_autoinc <- !is.null(pks) && isTRUE(pks$autoincrement[tbl_name == pks$table])
 
   remote_name <- table_names[[tbl_name]]
+
+  if (is_mssql(dest)) {
+    starts <- seq(1L, nrow(tbl), by = mssql_load_chunk_size)
+    chunks <- map(
+      starts,
+      ~ vec_slice(tbl, seq2(.x, min(.x + mssql_load_chunk_size - 1L, nrow(tbl))))
+    )
+  } else {
+    chunks <- list(tbl)
+  }
+
+  DBI::SQL(map_chr(chunks, dml_insert_statement, remote_name, mssql_autoinc, dest))
+}
+
+dml_insert_statement <- function(tbl, remote_name, mssql_autoinc, dest) {
   selectvals <- dbplyr::sql_render(dbplyr::copy_inline(dest, tbl))
 
   if (is_mariadb(dest)) {
@@ -552,11 +575,11 @@ dml_tbl_load <- function(tbl_name, dm, table_names, pks, dest) {
     ")\n",
     selectvals
   )
-  DBI::SQL(paste0(
+  paste0(
     if (mssql_autoinc) paste0("SET IDENTITY_INSERT ", remote_name, " ON\n"),
     out,
     if (mssql_autoinc) paste0("\nSET IDENTITY_INSERT ", remote_name, " OFF")
-  ))
+  )
 }
 
 ddl_get_index_defs <- function(fks, con, table_names) {

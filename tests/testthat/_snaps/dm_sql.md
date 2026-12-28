@@ -227,3 +227,36 @@
       
       
 
+# snapshot test for split load statements (#2467)
+
+    Code
+      dm(x = tibble(a = 1:3, b = letters[1:3])) %>% dm_add_pk(x, a, autoincrement = TRUE) %>%
+        dm_dml_load(con)
+    Output
+      $x
+      <SQL> SET IDENTITY_INSERT `x` ON
+      INSERT INTO `x` (`a`, `b`)
+      SELECT CAST(`a` AS INTEGER) AS `a`, CAST(`b` AS TEXT) AS `b`
+      FROM (
+        SELECT NULL AS `a`, NULL AS `b`
+        WHERE (0 = 1)
+      
+        UNION ALL
+      
+        VALUES (1, 'a'), (2, 'b')
+      ) AS `values_table`
+      SET IDENTITY_INSERT `x` OFF
+      <SQL> SET IDENTITY_INSERT `x` ON
+      INSERT INTO `x` (`a`, `b`)
+      SELECT CAST(`a` AS INTEGER) AS `a`, CAST(`b` AS TEXT) AS `b`
+      FROM (
+        SELECT NULL AS `a`, NULL AS `b`
+        WHERE (0 = 1)
+      
+        UNION ALL
+      
+        VALUES (3, 'c')
+      ) AS `values_table`
+      SET IDENTITY_INSERT `x` OFF
+      
+

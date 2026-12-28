@@ -31,6 +31,10 @@ Defaults to \code{TRUE}.}
 }
 \value{
 Nested list of SQL statements.
+For each table, the \code{load} component contains one or more \verb{INSERT INTO} statements.
+On SQL Server, each of these statements inserts at most 1000 rows,
+on other databases there is one statement per table.
+Run all of them, in order.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
