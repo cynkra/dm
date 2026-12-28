@@ -37,7 +37,7 @@ test_that("dm_sql()", {
 
   # The fixture is copied to the source that `DM_TEST_SRC` names when it is first used.
   # Using it here first keeps the conditions of that copy out of the snapshot.
-  dm <- dm_for_filter_df()
+  dm <- suppress_duckdb_autoinc_warning(dm_for_filter_df())
 
   expect_snapshot(variant = "live", {
     dm %>%
@@ -58,7 +58,7 @@ test_that("dm_sql()", {
 test_that("build_copy_queries()", {
   con <- test_con_duckdb()
 
-  dm <- dm_for_filter_df()
+  dm <- suppress_duckdb_autoinc_warning(dm_for_filter_df())
 
   expect_snapshot(variant = "live", {
     dm %>%
