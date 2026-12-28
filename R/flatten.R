@@ -17,6 +17,8 @@
 #'   `tidyselect` is supported, see [dplyr::select()] for details on the semantics.
 #' @param .recursive Logical, defaults to `FALSE`.
 #'   Should not only parent tables be joined to `.start`, but also their ancestors?
+#'   If a referenced key column of a parent table is also a foreign key,
+#'   left and full joins match its ancestors even for rows without a match in the parent table itself.
 #' @param .join The type of join to be performed, see [dplyr::join()].
 #' @family flattening functions
 #'
@@ -143,8 +145,8 @@ dm_flatten_to_tbl_impl <- function(
   prep_dm <- prepare_dm_for_flatten(dm, order_df$name, gotta_rename, position = .position)
 
   # Drop the first table in the list of join partners. (We have at least one table, `.start`.)
-  # (Working with `reduce2()` here and the `.init`-argument is the first table) in the case of only one table in the `dm` (table "start"),
-  # all code below is a no-op
+  # `join_for_flatten()` starts with the first table and joins the others to it.
+  # In the case of only one table in the `dm` (table "start"), all code below is a no-op.
   order_df <- order_df[-1, ]
   # the order given in the ellipsis determines the join-list; if empty ellipsis, this is a no-op.
   # `unname()` to avoid warning (tibble version ‘2.99.99.9012’ retains names in column vectors)
@@ -155,7 +157,57 @@ dm_flatten_to_tbl_impl <- function(
   by <- map2(order_df$pred, order_df$name, ~ get_by(prep_dm, .x, .y))
 
   # perform the joins according to the list, starting with table `initial_LHS`
-  reduce2(ordered_table_list, by, ~ join(..1, ..2, by = ..3), .init = tbl_impl(prep_dm, start))
+  join_for_flatten(
+    tbl_impl(prep_dm, start),
+    start,
+    ordered_table_list,
+    by,
+    order_df$pred,
+    order_df$name,
+    join
+  )
+}
+
+# A join keeps the key columns of its LHS, drops those of its RHS,
+# and adds suffixes to other columns that occur on both sides.
+# A later join may need a column that was dropped or renamed this way.
+# For each table joined so far, `current` maps the original column names to those in the joined table.
+# This is tracked per table, because key columns are not disambiguated
+# and can have the same name in different tables.
+join_for_flatten <- function(out, start, tables, by, pred, name, join) {
+  current <- list()
+  current[[start]] <- set_names(colnames(out))
+
+  for (i in seq_along(tables)) {
+    lhs_names <- colnames(out)
+    rhs_names <- colnames(tables[[i]])
+    rhs_keys <- unname(by[[i]])
+    rhs_other <- setdiff(rhs_names, rhs_keys)
+
+    # Not available if the user lists a table before the table that refers to it
+    pred_names <- current[[pred[[i]]]]
+    if (!is.null(pred_names)) {
+      names(by[[i]]) <- pred_names[names(by[[i]])]
+    }
+
+    out <- join(out, tables[[i]], by = by[[i]])
+
+    # The new names are read off the result by position: first all LHS columns, then the other RHS columns.
+    # Joins with a different result, such as `semi_join()`, don't rename.
+    new_names <- colnames(out)
+    old_names <- c(lhs_names, rhs_other)
+    if (length(new_names) != length(old_names) || !all(startsWith(new_names, old_names))) {
+      new_names <- old_names
+    }
+
+    lhs_new <- set_names(new_names[seq_along(lhs_names)], lhs_names)
+    rhs_new <- set_names(new_names[-seq_along(lhs_names)], rhs_other)
+
+    current <- map(current, ~ set_names(lhs_new[.x], names(.x)))
+    current[[name[[i]]]] <- c(set_names(lhs_new[names(by[[i]])], rhs_keys), rhs_new)
+  }
+
+  out
 }
 
 #' Join two tables
