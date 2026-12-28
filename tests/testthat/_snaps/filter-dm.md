@@ -219,13 +219,13 @@
       dm_for_filter_w_cycle() %>% get_filter_plan()
     Output
       <filter plan: 0 semi-joins>
-      All tables remain unchanged.
+      No semi-joins needed, all tables remain as they are after their own filters.
     Code
       # filtered table without foreign keys
       dm(tf_1 = tf_1(), tf_2 = tf_2()) %>% dm_filter(tf_1, a > 3) %>% get_filter_plan()
     Output
       <filter plan: 0 semi-joins>
-      All tables remain unchanged.
+      No semi-joins needed, all tables remain as they are after their own filters.
 
 # filter plan is a tibble with one row per semi-join
 

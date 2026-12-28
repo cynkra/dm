@@ -387,7 +387,7 @@ print.dm_filter_plan <- function(x, ...) {
   cat_line(cli::pluralize("<filter plan: {nrow(x)} semi-join{?s}>"))
 
   if (nrow(x) == 0) {
-    cat_line("All tables remain unchanged.")
+    cat_line("No semi-joins needed, all tables remain as they are after their own filters.")
   } else {
     cat_line(
       "Inputs are the original tables with their own filters applied, or results of earlier steps."
