@@ -250,7 +250,7 @@ test_that("column_arrow backend option works", {
 
 test_that("`dm_draw()` output renders in a browser (#824)", {
   skip_on_cran()
-  skip_if_not_installed("chromote")
+  skip_if_not_installed("chromote", "0.6.0")
   skip_if_not_installed("DiagrammeR")
   skip_if_not_installed("htmlwidgets")
 
@@ -263,14 +263,30 @@ test_that("`dm_draw()` output renders in a browser (#824)", {
     htmlwidgets::saveWidget(path, selfcontained = FALSE)
   url <- paste0("file:///", sub("^/", "", normalizePath(path, winslash = "/")))
 
-  browser <- chromote::Chromote$new()
+  # A browser that cannot start must fail on CI, or the test could stop running unnoticed.
+  # Elsewhere, give up early: chromote waits for each of ten ports in turn.
+  on_ci <- Sys.getenv("CI") != ""
+  if (!on_ci) {
+    withr::local_options(chromote.timeout.connect = 5)
+  }
+  browser <- tryCatch(
+    chromote::Chromote$new(),
+    error = function(e) {
+      if (on_ci) {
+        stop(e)
+      }
+      skip(paste0("Chrome found but cannot start: ", conditionMessage(e)))
+    }
+  )
   withr::defer(browser$close())
   page <- browser$new_session()
-  page$go_to(url)
+  page$go_to(url, timeout_ = 60)
 
   # `DiagrammeRsvg::export_svg()` calls Graphviz directly.
   # Only a browser also runs the JavaScript binding of the widget,
   # which replaces the diagram with an error message if the layout fails.
+  # The deadline in JavaScript is shorter than `timeout_` below,
+  # so that a missing diagram fails the expectations instead of timing out.
   js <- "new Promise(resolve => {
     const texts = selector => Array.from(document.querySelectorAll(selector), el => el.textContent);
     const deadline = Date.now() + 10000;
@@ -288,7 +304,13 @@ test_that("`dm_draw()` output renders in a browser (#824)", {
     };
     poll();
   })"
-  rendered <- page$Runtime$evaluate(js, awaitPromise = TRUE, returnByValue = TRUE)$result$value
+  response <- page$Runtime$evaluate(
+    js,
+    awaitPromise = TRUE,
+    returnByValue = TRUE,
+    timeout_ = 60
+  )
+  rendered <- response$result$value
 
   sorted <- function(x) sort(as.character(unlist(x)))
   expect_equal(sorted(rendered$errors), character())
