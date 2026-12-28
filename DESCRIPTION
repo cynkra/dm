@@ -50,7 +50,7 @@ Suggests:
     DiagrammeR,
     DiagrammeRsvg,
     digest,
-    duckdb (>= 0.4.0),
+    duckdb (>= 0.10.0),
     duckplyr,
     fansi,
     forcats,
