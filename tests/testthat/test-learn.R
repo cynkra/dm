@@ -1,4 +1,5 @@
 test_that("Standard learning from MSSQL (schema 'dbo') or Postgres (schema 'public') and get_src_tbl_names() works?", {
+  # Copied to test-backend-postgres.R, the rest moves to test-backend-mssql.R and test-backend-maria.R in the rollout.
   skip_if_schema_not_supported()
   skip_if(identical(Sys.getenv("R_COVR"), "true"))
 
@@ -72,6 +73,7 @@ test_that("Standard learning from MSSQL (schema 'dbo') or Postgres (schema 'publ
 
 
 test_that("Learning from specific schema works?", {
+  # Copied to test-backend-postgres.R, the rest moves to test-backend-mssql.R and test-backend-maria.R in the rollout.
   skip_if_schema_not_supported()
 
   # produces a randomized schema name with a length of 4-10 characters
@@ -444,6 +446,7 @@ test_that("Learning from a specific schema in another DB for MSSQL works?", {
 # Must be in the same file as the other learning tests
 # to avoid race conditions.
 test_that("dm_meta() contents", {
+  # Copied to test-backend-postgres.R, the rest moves to test-backend-mssql.R and test-backend-maria.R in the rollout.
   skip_if_schema_not_supported()
 
   # produces a randomized schema name with a length of 4-10 characters

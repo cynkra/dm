@@ -10,6 +10,7 @@ test_that("`json_pack()` works", {
 })
 
 test_that("`json_pack()` works remotely", {
+  # Copied to test-backend-postgres.R, the rest moves to test-backend-mssql.R in the rollout.
   skip_if_src_not("postgres", "mssql")
   con <- my_test_src()$con
 
