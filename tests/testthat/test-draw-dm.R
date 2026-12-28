@@ -269,8 +269,18 @@ test_that("`dm_draw()` output renders in a browser (#824)", {
   if (!on_ci) {
     withr::local_options(chromote.timeout.connect = 5)
   }
+  # Google Chrome downloads components in the background and leaves them in `TMPDIR`,
+  # where `R CMD check` looks for leftover files.
+  # Turn that off, and use the directory that R removes when it exits.
+  withr::local_envvar(TMPDIR = tempdir())
+  chrome_args <- c(
+    chromote::get_chrome_args(),
+    "--disable-background-networking",
+    "--disable-component-update",
+    "--no-first-run"
+  )
   browser <- tryCatch(
-    chromote::Chromote$new(),
+    chromote::Chromote$new(browser = chromote::Chrome$new(args = chrome_args)),
     error = function(e) {
       if (on_ci) {
         stop(e)
