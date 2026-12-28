@@ -247,3 +247,58 @@ test_that("column_arrow backend option works", {
       invisible()
   )
 })
+
+test_that("`dm_draw()` output renders in a browser (#824)", {
+  skip_on_cran()
+  skip_if_not_installed("chromote")
+  skip_if_not_installed("DiagrammeR")
+  skip_if_not_installed("htmlwidgets")
+
+  chrome <- suppressMessages(chromote::find_chrome())
+  skip_if(is.null(chrome) || !file.exists(chrome), "Chrome not found")
+
+  path <- file.path(withr::local_tempdir(), "dm.html")
+  dm_nycflights13() %>%
+    dm_draw() %>%
+    htmlwidgets::saveWidget(path, selfcontained = FALSE)
+  url <- paste0("file:///", sub("^/", "", normalizePath(path, winslash = "/")))
+
+  browser <- chromote::Chromote$new()
+  withr::defer(browser$close())
+  page <- browser$new_session()
+  page$go_to(url)
+
+  # `DiagrammeRsvg::export_svg()` calls Graphviz directly.
+  # Only a browser also runs the JavaScript binding of the widget,
+  # which replaces the diagram with an error message if the layout fails.
+  js <- "new Promise(resolve => {
+    const texts = selector => Array.from(document.querySelectorAll(selector), el => el.textContent);
+    const deadline = Date.now() + 10000;
+    const poll = () => {
+      const widget = document.querySelector('.grViz');
+      if ((widget && widget.childElementCount > 0) || Date.now() > deadline) {
+        resolve({
+          errors: texts('.grViz > pre'),
+          nodes: texts('.grViz > svg g.node > title'),
+          edges: texts('.grViz > svg g.edge > title')
+        });
+      } else {
+        setTimeout(poll, 50);
+      }
+    };
+    poll();
+  })"
+  rendered <- page$Runtime$evaluate(js, awaitPromise = TRUE, returnByValue = TRUE)$result$value
+
+  sorted <- function(x) sort(as.character(unlist(x)))
+  expect_equal(sorted(rendered$errors), character())
+  expect_equal(
+    sorted(rendered$nodes),
+    c("airlines", "airports", "flights", "planes", "weather")
+  )
+  # Edge titles look like `flights:carrier->airlines:carrier`, drop the columns.
+  expect_equal(
+    sorted(gsub(":[^>]*(?=->|$)", "", rendered$edges, perl = TRUE)),
+    c("flights->airlines", "flights->airports", "flights->planes", "flights->weather")
+  )
+})
