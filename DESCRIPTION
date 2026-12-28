@@ -43,6 +43,7 @@ Imports:
     vctrs (>= 0.3.2)
 Suggests: 
     brio,
+    chromote (>= 0.6.0),
     colourpicker,
     covr,
     DBI (>= 1.2.0),

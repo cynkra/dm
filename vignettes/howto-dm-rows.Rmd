@@ -35,6 +35,11 @@ All six methods take the same arguments and using them follows the same process:
 1. If desired, simulate changes with `in_place = FALSE` to double-check
 1. Apply changes with `in_place = TRUE`.
 
+![Diagram of the process.
+Step 1: a changeset dm with the intended changes is copied with copy_dm_to() into the database that holds the target dm.
+Both are passed to a dm_rows_\*() function.
+Step 2: with in_place = FALSE, the result is a preview in a new dm, the database is not changed, and you check it, for example with dm_examine_constraints().
+Step 3: with in_place = TRUE, the target dm in the database is permanently modified.](howto-dm-rows-process.svg){width=100%}\
 
 To start, a `dm` object is created containing the tables and rows that you want to change.
 This changeset `dm` is then copied into the same source as the dm you want to modify.
@@ -139,7 +144,14 @@ dm_insert_in <-
   copy_dm_to(sqlite_db, ., temporary = TRUE)
 ``````
 
-The changeset dm is then used as an argument to `dm_rows_insert()`.
+Next, we call `dm_rows_insert()`.
+Like all `dm_rows_...()` methods, it takes two `dm` objects:
+
+1. The *target dm* (argument `x`) holds the tables to be modified, here `demo_sql`.
+1. The *changeset dm* (argument `y`) holds the rows that describe the modification, here `dm_insert_in`.
+
+All examples in this article pipe the target dm into the method and pass the changeset dm as the next argument,
+so `demo_sql %>% dm_rows_insert(dm_insert_in)` is the same as `dm_rows_insert(demo_sql, dm_insert_in)`.
 
 ``````{r }
 dm_insert_out <-
@@ -199,9 +211,10 @@ local_dm <- collect(demo_sql)
 
 local_dm$parent
 local_dm$child
+dm_delete_in <- dm(parent = new_parent, child = new_child)
 dm_deleted <-
-  dm(parent = new_parent, child = new_child) %>%
-  dm_rows_delete(local_dm, .)
+  local_dm %>%
+  dm_rows_delete(dm_delete_in)
 
 dm_deleted$child
 ``````
@@ -214,9 +227,10 @@ We use it here to fix the missing foreign key in the `child` table.
 ``````{r }
 patched_child <- tibble(value = "c", pk = 3, fk = 3)
 patched_child
+dm_patch_in <- dm(child = patched_child)
 dm_patched <-
-  dm(child = patched_child) %>%
-  dm_rows_patch(dm_deleted, .)
+  dm_deleted %>%
+  dm_rows_patch(dm_patch_in)
 
 dm_patched$child
 ``````
@@ -231,9 +245,10 @@ upserted_parent <- tibble(value = "D", pk = 4)
 upserted_parent
 upserted_child <- tibble(value = c("b", "d"), pk = c(2, 4), fk = c(3, 4))
 upserted_child
+dm_upsert_in <- dm(parent = upserted_parent, child = upserted_child)
 dm_upserted <-
-  dm(parent = upserted_parent, child = upserted_child) %>%
-  dm_rows_upsert(dm_patched, .)
+  dm_patched %>%
+  dm_rows_upsert(dm_upsert_in)
 
 dm_upserted$parent
 dm_upserted$child
