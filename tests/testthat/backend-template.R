@@ -1,7 +1,8 @@
 # Template for the blocks that are the same in every `test-backend-<name>.R`.
 #
 # `helper-sync.R` copies each region below into the region of the same name in each backend file,
-# with the word BACKEND replaced by the name of the backend.
+# with the placeholder `.BACKEND.`, dots included, replaced by the name of the backend.
+# Every backend file must have every region.
 # Edit a shared test here, and a test for one backend in its own file, outside the regions.
 # This file is no test file and is not part of the built package.
 #
@@ -9,7 +10,7 @@
 
 # BEGIN generated: live
 test_that("dm_sql()", {
-  con <- test_con_BACKEND()
+  con <- test_con_.BACKEND.()
 
   # https://github.com/tidyverse/dbplyr/pull/1190
   skip_if(is(con, "MySQLConnection"))
@@ -42,7 +43,7 @@ test_that("dm_sql()", {
 })
 
 test_that("build_copy_queries()", {
-  con <- test_con_BACKEND()
+  con <- test_con_.BACKEND.()
 
   dm <- suppress_duckdb_autoinc_warning(dm_for_filter_df())
 
@@ -54,7 +55,7 @@ test_that("build_copy_queries()", {
 })
 
 test_that("long text columns with copy_dm_to()", {
-  con <- test_con_BACKEND()
+  con <- test_con_.BACKEND.()
 
   dm <- dm(x = data.frame(a = strrep("x", 300)))
   dm_out <- copy_dm_to(con, dm)
@@ -70,7 +71,7 @@ test_that("long text columns with copy_dm_to()", {
 })
 
 test_that("check_key() on a table in the database", {
-  con <- test_con_BACKEND()
+  con <- test_con_.BACKEND.()
 
   data <- tibble(a = c(1, 2, 1), b = c(1, 4, 1), c = c(5, 6, 7))
   remote <- copy_to(con, data, name = unique_db_table_name("check_key"), temporary = TRUE)
@@ -82,7 +83,7 @@ test_that("check_key() on a table in the database", {
 })
 
 test_that("a dm in the database prints its source and joins without matching NA", {
-  con <- test_con_BACKEND()
+  con <- test_con_.BACKEND.()
 
   dm <- dm(
     parent = tibble(id = c(1L, 2L, NA), x = c("a", "b", "c")),
@@ -115,7 +116,7 @@ test_that("a dm in the database prints its source and joins without matching NA"
 })
 
 test_that("dm_rows_truncate() empties tables in the database", {
-  con <- test_con_BACKEND()
+  con <- test_con_.BACKEND.()
   local_options(lifecycle_verbosity = "quiet")
 
   remote <- copy_dm_to(con, dm(x = tibble(a = 1:3), y = tibble(b = 1:2)))
