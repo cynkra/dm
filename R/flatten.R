@@ -153,9 +153,31 @@ dm_flatten_to_tbl_impl <- function(
   # list of join partners
   ordered_table_list <- dm_get_tables(prep_dm)[order_df$name]
   by <- map2(order_df$pred, order_df$name, ~ get_by(prep_dm, .x, .y))
+  by <- update_by_for_flatten(by, order_df$pred, order_df$name)
 
   # perform the joins according to the list, starting with table `initial_LHS`
   reduce2(ordered_table_list, by, ~ join(..1, ..2, by = ..3), .init = tbl_impl(prep_dm, start))
+}
+
+# A join keeps the key columns of its LHS and drops those of its RHS.
+# If a dropped column is also a foreign key to a table that is joined later,
+# that later join must use the LHS column that took its place.
+# The replacements are tracked per table,
+# because key columns are not disambiguated and can have the same name in different tables.
+update_by_for_flatten <- function(by, pred, name) {
+  replacements <- list()
+
+  for (i in seq_along(by)) {
+    lhs_cols <- names(by[[i]])
+    replacement <- replacements[[pred[[i]]]]
+    replaced <- lhs_cols %in% names(replacement)
+    lhs_cols[replaced] <- replacement[lhs_cols[replaced]]
+
+    names(by[[i]]) <- lhs_cols
+    replacements[[name[[i]]]] <- set_names(lhs_cols, by[[i]])
+  }
+
+  by
 }
 
 #' Join two tables

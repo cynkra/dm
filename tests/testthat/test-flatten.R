@@ -272,6 +272,139 @@ test_that("`dm_flatten_to_tbl(.recursive = TRUE)` does the right things", {
   )
 })
 
+test_that("`dm_flatten_to_tbl(.recursive = TRUE)` works if a primary key is also a foreign key (#2234)", {
+  dm <-
+    dm(
+      x = tibble(a = 1, b = 2),
+      y = tibble(c = 2, d = 3),
+      z = tibble(e = 2, f = 4)
+    ) %>%
+    dm_add_pk(x, a) %>%
+    dm_add_pk(y, c) %>%
+    dm_add_pk(z, e) %>%
+    dm_add_fk(x, b, y) %>%
+    dm_add_fk(y, c, z)
+
+  expected <- tibble(a = 1, b = 2, d = 3, f = 4)
+  expect_identical(dm_flatten_to_tbl(dm, x, .recursive = TRUE), expected)
+  expect_identical(dm_flatten_to_tbl(dm, x, .recursive = TRUE, .join = inner_join), expected)
+  expect_identical(dm_flatten_to_tbl(dm, x, .recursive = TRUE, .join = full_join), expected)
+
+  dm_src <- copy_to_my_test_src(dm, "dm")
+  expect_equivalent_tbl(dm_flatten_to_tbl(dm_src, x, .recursive = TRUE), expected)
+})
+
+test_that("`dm_flatten_to_tbl(.recursive = TRUE)` works if a primary key is also a foreign key, empty tables (#2234)", {
+  dm <-
+    dm(
+      table1 = tibble(id = character(), shared_col.table1 = character()),
+      table2 = tibble(shared_col = character(), name = character()),
+      table3 = tibble(id = character(), shared_col.table3 = character())
+    ) %>%
+    dm_add_pk(table1, id) %>%
+    dm_add_pk(table2, shared_col) %>%
+    dm_add_pk(table3, id) %>%
+    dm_add_fk(table1, shared_col.table1, table2, shared_col) %>%
+    dm_add_fk(table2, shared_col, table3, shared_col.table3)
+
+  expect_identical(
+    dm_flatten_to_tbl(dm, table1, .recursive = TRUE),
+    tibble(
+      id.x = character(),
+      shared_col.table1 = character(),
+      name = character(),
+      id.y = character()
+    )
+  )
+})
+
+test_that("`dm_flatten_to_tbl(.recursive = TRUE)` works if primary keys are foreign keys in a deep chain (#2234)", {
+  dm <-
+    dm(
+      t1 = tibble(a = 1:2, to_t2 = 11:12),
+      t2 = tibble(b = 11:12, to_t3 = 21:22),
+      t3 = tibble(c = 21:22, t3_val = c("p", "q")),
+      t4 = tibble(d = 21:22, t4_val = c("r", "s")),
+      t5 = tibble(e = 21:22, to_t6 = 31:32),
+      t6 = tibble(f = 31:32, t6_val = c("t", "u"))
+    ) %>%
+    dm_add_pk(t1, a) %>%
+    dm_add_pk(t2, b) %>%
+    dm_add_pk(t3, c) %>%
+    dm_add_pk(t4, d) %>%
+    dm_add_pk(t5, e) %>%
+    dm_add_pk(t6, f) %>%
+    dm_add_fk(t1, to_t2, t2) %>%
+    dm_add_fk(t2, to_t3, t3) %>%
+    dm_add_fk(t3, c, t4) %>%
+    dm_add_fk(t4, d, t5) %>%
+    dm_add_fk(t5, to_t6, t6)
+
+  expect_identical(
+    dm_flatten_to_tbl(dm, t1, .recursive = TRUE),
+    tibble(
+      a = 1:2,
+      to_t2 = 11:12,
+      to_t3 = 21:22,
+      t3_val = c("p", "q"),
+      t4_val = c("r", "s"),
+      to_t6 = 31:32,
+      t6_val = c("t", "u")
+    )
+  )
+})
+
+test_that("`dm_flatten_to_tbl(.recursive = TRUE)` works if a compound primary key contains foreign keys (#2234)", {
+  dm <-
+    dm(
+      x = tibble(a = 1:2, b1 = 1:2, b2 = 3:4),
+      y = tibble(c1 = 1:2, c2 = 3:4, d = 5:6),
+      z = tibble(e2 = 3:4, e1 = 1:2, f = 7:8),
+      w = tibble(g = 3:4, h = 9:10)
+    ) %>%
+    dm_add_pk(x, a) %>%
+    dm_add_pk(y, c(c1, c2)) %>%
+    dm_add_pk(z, c(e2, e1)) %>%
+    dm_add_pk(w, g) %>%
+    dm_add_fk(x, c(b1, b2), y) %>%
+    dm_add_fk(y, c(c2, c1), z) %>%
+    dm_add_fk(z, e2, w)
+
+  expect_identical(
+    dm_flatten_to_tbl(dm, x, .recursive = TRUE),
+    tibble(a = 1:2, b1 = 1:2, b2 = 3:4, d = 5:6, f = 7:8, h = 9:10)
+  )
+})
+
+test_that("`dm_flatten_to_tbl(.recursive = TRUE)` tells apart key columns with the same name (#2234)", {
+  # `y$id` is replaced by `x$y_id`, but `x$id` must still be used to join `w`
+  dm <-
+    dm(
+      x = tibble(id = 1:2, y_id = 2:1),
+      y = tibble(id = 1:2, y_val = c("y1", "y2")),
+      z = tibble(id = 1:2, z_val = c("z1", "z2")),
+      w = tibble(id = 1:2, w_val = c("w1", "w2"))
+    ) %>%
+    dm_add_pk(x, id) %>%
+    dm_add_pk(y, id) %>%
+    dm_add_pk(z, id) %>%
+    dm_add_pk(w, id) %>%
+    dm_add_fk(x, y_id, y) %>%
+    dm_add_fk(y, id, z) %>%
+    dm_add_fk(x, id, w)
+
+  expect_identical(
+    dm_flatten_to_tbl(dm, x, y, z, w, .recursive = TRUE),
+    tibble(
+      id = 1:2,
+      y_id = 2:1,
+      y_val = c("y2", "y1"),
+      z_val = c("z2", "z1"),
+      w_val = c("w1", "w2")
+    )
+  )
+})
+
 test_that("prepare_dm_for_flatten() works", {
   # with rename
   out <- expect_message_obj(prepare_dm_for_flatten(
