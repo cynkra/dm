@@ -11,6 +11,13 @@ test_that("dm_sql()", {
   # https://github.com/tidyverse/dbplyr/pull/1190
   skip_if(is(my_test_con(), "MySQLConnection"))
 
+  # dbplyr 2.6.1 writes a cast on Postgres as `("a")::INTEGER`, no longer as `CAST("a" AS INTEGER)`.
+  # Both mean the same to the server, and the Postgres snapshots record the newer form.
+  # The other backends are not affected, see tidyverse/dbplyr#1875.
+  if (is(my_test_con(), "PqConnection")) {
+    skip_if_not_installed("dbplyr", "2.6.1")
+  }
+
   expect_snapshot({
     dm_for_filter_df() %>%
       dm_sql(my_test_con())
