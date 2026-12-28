@@ -186,6 +186,109 @@ test_that("dm_propagate_filters() matches dm_get_filtered_table() for each table
   )
 })
 
+test_that("filter plan for one filtered table", {
+  # Legacy API, sets filters without applying them
+  local_options(lifecycle_verbosity = "quiet")
+
+  # The plan does not depend on the source
+  skip_if_remote_src()
+
+  expect_snapshot({
+    "at the end: the filter moves from neighbor to neighbor"
+    dm_for_filter() %>% dm_filter(tf_1, a > 3) %>% get_filter_plan()
+
+    "in the middle: the filter spreads in both directions"
+    dm_for_filter() %>% dm_filter(tf_3, g == "five") %>% get_filter_plan()
+
+    "in the center of a star, with a compound key"
+    nyc_comp() %>% dm_filter(flights, month == 1) %>% get_filter_plan()
+  })
+})
+
+test_that("filter plan for several filtered tables in one component", {
+  # Legacy API, sets filters without applying them
+  local_options(lifecycle_verbosity = "quiet")
+
+  # The plan does not depend on the source
+  skip_if_remote_src()
+
+  expect_snapshot({
+    "neighbors: each reduces the other"
+    dm_for_filter() %>%
+      dm_filter(tf_1, a > 3) %>%
+      dm_filter(tf_2, d < 7) %>%
+      get_filter_plan()
+
+    "tf_4 and tf_5 are between the filtered tables, tf_1 and tf_2 are not"
+    dm_for_filter() %>%
+      dm_filter(tf_3, g == "five") %>%
+      dm_filter(tf_6, n == "tree") %>%
+      get_filter_plan()
+
+    "three filtered tables around flights, which is between them"
+    dm_nycflights_small() %>%
+      dm_filter(airlines, carrier == "UA") %>%
+      dm_filter(airports, faa == "IAH") %>%
+      dm_filter(planes, seats > 100) %>%
+      get_filter_plan()
+  })
+})
+
+test_that("filter plan for several components", {
+  # Legacy API, sets filters without applying them
+  local_options(lifecycle_verbosity = "quiet")
+
+  # The plan does not depend on the source
+  skip_if_remote_src()
+
+  expect_snapshot({
+    "a to e are not connected to the filtered table and remain unchanged"
+    dm_more_complex() %>% dm_filter(tf_6, n == "tree") %>% get_filter_plan()
+
+    "filtered tables in both components do not affect each other"
+    dm_more_complex() %>%
+      dm_filter(tf_6, n == "tree") %>%
+      dm_filter(a, a_2 > 7) %>%
+      get_filter_plan()
+  })
+})
+
+test_that("filter plan without semi-joins", {
+  # Legacy API, sets filters without applying them
+  local_options(lifecycle_verbosity = "quiet")
+
+  # The plan does not depend on the source
+  skip_if_remote_src()
+
+  expect_snapshot({
+    "no filter, a cycle does not matter"
+    dm_for_filter_w_cycle() %>% get_filter_plan()
+
+    "filtered table without foreign keys"
+    dm(tf_1 = tf_1(), tf_2 = tf_2()) %>% dm_filter(tf_1, a > 3) %>% get_filter_plan()
+  })
+})
+
+test_that("filter plan is a tibble with one row per semi-join", {
+  # Legacy API, sets filters without applying them
+  local_options(lifecycle_verbosity = "quiet")
+
+  # The plan does not depend on the source
+  skip_if_remote_src()
+
+  plan <- dm_for_filter() %>%
+    dm_filter(tf_4, h == "c") %>%
+    dm_filter(tf_6, n == "tree") %>%
+    get_filter_plan()
+
+  expect_snapshot({
+    plan %>%
+      as_tibble() %>%
+      mutate(by = map_chr(by, deparse)) %>%
+      as.data.frame()
+  })
+})
+
 test_that("legacy: we get unfiltered tables without dm_apply_filters()", {
   local_options(lifecycle_verbosity = "quiet")
 

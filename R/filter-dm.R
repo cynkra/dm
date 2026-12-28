@@ -192,56 +192,70 @@ dm_apply_filters_impl <- function(dm) {
 
 # Computes the result of `dm_get_filtered_table()` for all tables at once.
 #
-# The filtered tables and the tables on the paths between them
-# are computed one by one from the original tables.
-# Each other table then takes a single semi-join with its neighbor towards the filtered tables.
-# The order makes sure that this neighbor is final by then.
+# All decisions are in the plan, see `get_filter_plan()`.
 dm_propagate_filters <- function(dm) {
-  def <- dm_get_def(dm)
-
-  filtered <- def$table[map_int(def$filters, vec_size) > 0]
-  # Without filters, all tables stay as they are, also if the data model has cycles
-  if (is_empty(filtered)) {
-    return(def$data)
-  }
-
-  tables <- dm_get_tables_impl(dm)
-  plan <- get_filter_plan(dm, filtered)
-
-  tables[names(plan$inside)] <- imap(plan$inside, ~ run_semi_joins(tables, .x)[[.y]])
-  tables <- run_semi_joins(tables, plan$outside)
-
+  tables <- run_filter_plan(dm_get_tables_impl(dm), get_filter_plan(dm))
   unname(tables)
 }
 
-# Runs the semi-joins in `joins` in order:
-# each row reduces table `x` to its rows with a match in table `y`.
-run_semi_joins <- function(tables, joins) {
-  reduce(
-    seq_len(nrow(joins)),
-    function(tables, i) {
-      x <- joins$x[[i]]
-      tables[[x]] <- semi_join(tables[[x]], tables[[joins$y[[i]]]], by = joins$by[[i]])
-      tables
-    },
-    .init = tables
-  )
+# Executes a plan from `get_filter_plan()` on the named list `tables`.
+#
+# The result of each step is kept separately.
+# `tables` remains unchanged until the end, so that each step can refer to the original tables.
+run_filter_plan <- function(tables, plan) {
+  results <- vector("list", nrow(plan))
+
+  get_input <- function(table, step) {
+    if (is.na(step)) tables[[table]] else results[[step]]
+  }
+
+  for (i in seq_len(nrow(plan))) {
+    x <- get_input(plan$x[[i]], plan$x_step[[i]])
+    y <- get_input(plan$y[[i]], plan$y_step[[i]])
+    results[[i]] <- semi_join(x, y, by = plan$by[[i]])
+  }
+
+  tables[plan$x[plan$final]] <- results[plan$final]
+  tables
 }
 
-# The semi-joins for `dm_propagate_filters()`, in the form that `run_semi_joins()` expects.
+# The semi-joins that propagate the filters of a dm to all tables, for `run_filter_plan()`.
 #
-# `inside`: for each filtered table and each table on a path between filtered tables,
-# the semi-joins along the paths from all filtered tables to it, as in `dm_get_filtered_table()`.
-# These do not build on each other's results:
+# Returns a tibble with one row per semi-join, in the order of execution.
+# The row number is the number of the step:
+#
+# - `phase`: why the step is needed, `"inside"` or `"outside"`, see below
+# - `target`: the table that the step helps to compute
+# - `x`, `y`, `by`: the step reduces table `x` to its rows with a match in table `y`
+# - `x_step`, `y_step`: the earlier step with the result to use for `x` and `y`,
+#   `NA` for the original table from the dm, to which its own filters are already applied
+# - `final`: whether the result of the step is the result for `target`, which is `x` in this case
+#
+# Tables that are not a target remain unchanged.
+#
+# The steps of the `"inside"` phase compute the filtered tables
+# and the tables on the paths between them.
+# Each of these tables takes the semi-joins along the paths from all filtered tables to it,
+# as in `dm_get_filtered_table()`.
+# The targets do not build on each other's results:
 # that would save semi-joins, but repeat tables in the query of a lazy table.
 #
-# `outside`: for each other table, the semi-join with its neighbor towards the filtered tables,
-# sorted by the distance from them.
+# The steps of the `"outside"` phase compute the other tables.
+# Each takes one semi-join with its neighbor towards the filtered tables.
+# They are sorted by the distance from the filtered tables, so that this neighbor is final by then.
 #
 # Fails if the foreign keys in a component with a filtered table do not form a tree.
 # Components without a filtered table need no semi-joins.
-get_filter_plan <- function(dm, filtered) {
-  table_names <- src_tbls_impl(dm)
+get_filter_plan <- function(dm) {
+  def <- dm_get_def(dm)
+  table_names <- def$table
+
+  filtered <- table_names[map_int(def$filters, vec_size) > 0]
+  # Without filters, all tables stay as they are, also if the data model has cycles
+  if (is_empty(filtered)) {
+    return(new_filter_plan(filter_steps()))
+  }
+
   fks <- dm_get_all_fks_impl(dm, ignore_on_delete = TRUE)
 
   # Both directions of each foreign key
@@ -287,14 +301,102 @@ get_filter_plan <- function(dm, filtered) {
   inside_tables <- setdiff(table_names[is.finite(dist_to_filtered)], outside$x)
   inside_joins <- vec_slice(joins, joins$x %in% inside_tables & joins$y %in% inside_tables)
 
-  inside <- map(set_names(unique(inside_joins$x)), function(table) {
-    # Semi-joins towards `table`, the most distant first
-    from_table <- graph_distances(graph, table)[1, ]
-    towards <- vec_slice(inside_joins, from_table[inside_joins$x] < from_table[inside_joins$y])
-    vec_slice(towards, order(from_table[towards$y], decreasing = TRUE))
+  inside <- map(unique(inside_joins$x), function(target) {
+    # Semi-joins towards `target`, the most distant first
+    from_target <- graph_distances(graph, target)[1, ]
+    towards <- vec_slice(inside_joins, from_target[inside_joins$x] < from_target[inside_joins$y])
+    towards <- vec_slice(towards, order(from_target[towards$y], decreasing = TRUE))
+    filter_steps("inside", target, towards)
   })
 
-  list(inside = inside, outside = outside)
+  new_filter_plan(vec_rbind(!!!inside, filter_steps("outside", outside$x, outside)))
+}
+
+# Semi-joins in the order of execution, without the links between them
+filter_steps <- function(phase = character(), target = character(), joins = NULL) {
+  n <- vec_size(joins)
+
+  fast_tibble(
+    phase = vec_recycle(phase, n),
+    target = vec_recycle(target, n),
+    x = joins$x %||% character(),
+    y = joins$y %||% character(),
+    by = joins$by %||% list()
+  )
+}
+
+# Links the steps: finds out which results each step uses, and which results are final
+new_filter_plan <- function(steps) {
+  n <- nrow(steps)
+  # The last step for each target completes it
+  final <- !duplicated(steps$target, fromLast = TRUE)
+
+  latest_step <- function(table, i) {
+    earlier <- seq_len(i - 1)
+    # Steps inside only use results for the same target, steps outside only final results
+    usable <- if (steps$phase[[i]] == "inside") {
+      steps$target[earlier] == steps$target[[i]]
+    } else {
+      final[earlier]
+    }
+    candidates <- which(usable & steps$x[earlier] == table)
+    if (is_empty(candidates)) NA_integer_ else max(candidates)
+  }
+
+  tibble::new_tibble(
+    list(
+      phase = steps$phase,
+      target = steps$target,
+      x = steps$x,
+      x_step = map2_int(steps$x, seq_len(n), latest_step),
+      y = steps$y,
+      y_step = map2_int(steps$y, seq_len(n), latest_step),
+      by = steps$by,
+      final = final
+    ),
+    nrow = n,
+    class = "dm_filter_plan"
+  )
+}
+
+# Shows each step as pseudocode, with an arrow to the table that it completes
+#' @export
+print.dm_filter_plan <- function(x, ...) {
+  cat_line(cli::pluralize("<filter plan: {nrow(x)} semi-join{?s}>"))
+
+  if (nrow(x) > 0) {
+    cat_line(
+      "Inputs are the original tables with their own filters applied, or results of earlier steps."
+    )
+  }
+
+  format_input <- function(table, step) {
+    if_else(is.na(step), table, paste0(table, " (step ", step, ")"))
+  }
+  steps <- paste0(
+    "  ",
+    format(seq_len(nrow(x))),
+    ". semi_join(",
+    format_input(x$x, x$x_step),
+    ", ",
+    format_input(x$y, x$y_step),
+    ", by = ",
+    map_chr(x$by, expr_text, width = 500L),
+    ")",
+    if_else(x$final, paste0(" -> ", x$target), "")
+  )
+
+  titles <- c(
+    inside = "Filtered tables and tables between them, each from the original tables:",
+    outside = "Other tables, each from its neighbor towards the filtered tables:"
+  )
+  for (phase in intersect(names(titles), x$phase)) {
+    cat_line()
+    cat_line(titles[[phase]])
+    cat_line(steps[x$phase == phase])
+  }
+
+  invisible(x)
 }
 
 #' @rdname deprecated
