@@ -66,6 +66,7 @@
     Output
       <filter plan: 5 semi-joins>
       Inputs are the original tables with their own filters applied, or results of earlier steps.
+      An arrow marks the final result for a table, tables without an arrow remain unchanged.
       
       Other tables, each from its neighbor towards the filtered tables:
         1. semi_join(tf_2, tf_1, by = c(d = "a")) -> tf_2
@@ -79,6 +80,7 @@
     Output
       <filter plan: 5 semi-joins>
       Inputs are the original tables with their own filters applied, or results of earlier steps.
+      An arrow marks the final result for a table, tables without an arrow remain unchanged.
       
       Other tables, each from its neighbor towards the filtered tables:
         1. semi_join(tf_2, tf_3, by = c(e = "f", e1 = "f1")) -> tf_2
@@ -92,6 +94,7 @@
     Output
       <filter plan: 4 semi-joins>
       Inputs are the original tables with their own filters applied, or results of earlier steps.
+      An arrow marks the final result for a table, tables without an arrow remain unchanged.
       
       Other tables, each from its neighbor towards the filtered tables:
         1. semi_join(airlines, flights, by = c(carrier = "carrier")) -> airlines
@@ -108,6 +111,7 @@
     Output
       <filter plan: 6 semi-joins>
       Inputs are the original tables with their own filters applied, or results of earlier steps.
+      An arrow marks the final result for a table, tables without an arrow remain unchanged.
       
       Filtered tables and tables between them, each from the original tables:
         1. semi_join(tf_2, tf_1, by = c(d = "a")) -> tf_2
@@ -125,6 +129,7 @@
     Output
       <filter plan: 14 semi-joins>
       Inputs are the original tables with their own filters applied, or results of earlier steps.
+      An arrow marks the final result for a table, tables without an arrow remain unchanged.
       
       Filtered tables and tables between them, each from the original tables:
          1. semi_join(tf_5, tf_6, by = c(m = "n"))
@@ -151,6 +156,7 @@
     Output
       <filter plan: 12 semi-joins>
       Inputs are the original tables with their own filters applied, or results of earlier steps.
+      An arrow marks the final result for a table, tables without an arrow remain unchanged.
       
       Filtered tables and tables between them, each from the original tables:
          1. semi_join(flights, airlines, by = c(carrier = "carrier"))
@@ -174,6 +180,7 @@
     Output
       <filter plan: 7 semi-joins>
       Inputs are the original tables with their own filters applied, or results of earlier steps.
+      An arrow marks the final result for a table, tables without an arrow remain unchanged.
       
       Other tables, each from its neighbor towards the filtered tables:
         1. semi_join(tf_5, tf_6, by = c(m = "n")) -> tf_5
@@ -190,6 +197,7 @@
     Output
       <filter plan: 11 semi-joins>
       Inputs are the original tables with their own filters applied, or results of earlier steps.
+      An arrow marks the final result for a table, tables without an arrow remain unchanged.
       
       Other tables, each from its neighbor towards the filtered tables:
          1. semi_join(tf_5, tf_6, by = c(m = "n")) -> tf_5
@@ -211,11 +219,13 @@
       dm_for_filter_w_cycle() %>% get_filter_plan()
     Output
       <filter plan: 0 semi-joins>
+      All tables remain unchanged.
     Code
       # filtered table without foreign keys
       dm(tf_1 = tf_1(), tf_2 = tf_2()) %>% dm_filter(tf_1, a > 3) %>% get_filter_plan()
     Output
       <filter plan: 0 semi-joins>
+      All tables remain unchanged.
 
 # filter plan is a tibble with one row per semi-join
 

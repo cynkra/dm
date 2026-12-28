@@ -202,6 +202,8 @@ dm_propagate_filters <- function(dm) {
 #
 # The result of each step is kept separately.
 # `tables` remains unchanged until the end, so that each step can refer to the original tables.
+# Only the steps for the same target use a result that is not final.
+# These results are released when the target is complete, to save memory with data frames.
 run_filter_plan <- function(tables, plan) {
   results <- vector("list", nrow(plan))
 
@@ -213,6 +215,11 @@ run_filter_plan <- function(tables, plan) {
     x <- get_input(plan$x[[i]], plan$x_step[[i]])
     y <- get_input(plan$y[[i]], plan$y_step[[i]])
     results[[i]] <- semi_join(x, y, by = plan$by[[i]])
+
+    if (plan$final[[i]]) {
+      intermediate <- plan$target == plan$target[[i]] & !plan$final
+      results[intermediate] <- list(NULL)
+    }
   }
 
   tables[plan$x[plan$final]] <- results[plan$final]
@@ -331,16 +338,29 @@ new_filter_plan <- function(steps) {
   # The last step for each target completes it
   final <- !duplicated(steps$target, fromLast = TRUE)
 
-  latest_step <- function(table, i) {
-    earlier <- seq_len(i - 1)
-    # Steps inside only use results for the same target, steps outside only final results
-    usable <- if (steps$phase[[i]] == "inside") {
-      steps$target[earlier] == steps$target[[i]]
-    } else {
-      final[earlier]
+  x_step <- rep(NA_integer_, n)
+  y_step <- rep(NA_integer_, n)
+
+  # Both map a table to the latest step with a result for it, `NA` if there is none:
+  # `usable` for the steps of the current target, `completed` for final results
+  usable <- integer()
+  completed <- integer()
+
+  for (i in seq_len(n)) {
+    target <- steps$target[[i]]
+    # Targets inside start from the original tables, targets outside from the final results
+    if (i == 1 || target != steps$target[[i - 1]]) {
+      usable <- if (steps$phase[[i]] == "inside") integer() else completed
     }
-    candidates <- which(usable & steps$x[earlier] == table)
-    if (is_empty(candidates)) NA_integer_ else max(candidates)
+
+    x <- steps$x[[i]]
+    x_step[[i]] <- usable[x]
+    y_step[[i]] <- usable[steps$y[[i]]]
+
+    usable[x] <- i
+    if (final[[i]]) {
+      completed[target] <- i
+    }
   }
 
   tibble::new_tibble(
@@ -348,9 +368,9 @@ new_filter_plan <- function(steps) {
       phase = steps$phase,
       target = steps$target,
       x = steps$x,
-      x_step = map2_int(steps$x, seq_len(n), latest_step),
+      x_step = x_step,
       y = steps$y,
-      y_step = map2_int(steps$y, seq_len(n), latest_step),
+      y_step = y_step,
       by = steps$by,
       final = final
     ),
@@ -359,14 +379,21 @@ new_filter_plan <- function(steps) {
   )
 }
 
-# Shows each step as pseudocode, with an arrow to the table that it completes
+# Shows each step as pseudocode, with an arrow to the table that it completes.
+# Works only for a whole plan: the steps refer to each other by row number.
+# Use `as_tibble()` before taking a subset of rows or columns.
 #' @export
 print.dm_filter_plan <- function(x, ...) {
   cat_line(cli::pluralize("<filter plan: {nrow(x)} semi-join{?s}>"))
 
-  if (nrow(x) > 0) {
+  if (nrow(x) == 0) {
+    cat_line("All tables remain unchanged.")
+  } else {
     cat_line(
       "Inputs are the original tables with their own filters applied, or results of earlier steps."
+    )
+    cat_line(
+      "An arrow marks the final result for a table, tables without an arrow remain unchanged."
     )
   }
 
