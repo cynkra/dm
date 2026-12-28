@@ -71,3 +71,27 @@ test_that("copy_dm_to() loads large tables with autoincrement on SQL Server (#24
   dm_out <- copy_dm_to(my_test_con(), dm)
   expect_equal(arrange(collect(dm_out$x), a), dm$x)
 })
+
+test_that("copy_dm_to() loads statements with only missing values on SQL Server (#2467)", {
+  skip_if_src_not("mssql")
+
+  # All columns are missing in the second and third statement.
+  # SQL Server rejects casts from integer to date,
+  # but accepts them for a `VALUES` column that consists of untyped `NULL`s.
+  only_first <- function(x) vec_slice(x, c(1L, rep(NA_integer_, 2499)))
+  dm <- dm(
+    x = tibble(
+      date = only_first(as.Date("2020-01-02")),
+      datetime = only_first(as.POSIXct("2020-01-02 03:04:05", tz = "UTC")),
+      chr = only_first("a"),
+      int = only_first(1L),
+      dbl = only_first(1.5),
+      lgl = only_first(TRUE)
+    )
+  )
+
+  expect_length(dm_dml_load(dm, my_test_con())$x, 3)
+
+  dm_out <- copy_dm_to(my_test_con(), dm)
+  expect_equal(arrange(collect(dm_out$x), is.na(int)), dm$x)
+})
