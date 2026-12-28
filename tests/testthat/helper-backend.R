@@ -4,6 +4,15 @@
 # so that a run on data frames also tests against every server that answers.
 # It skips the calling test if the driver package or the server is missing.
 # The connection parameters are those of `test_src_<name>()` in `helper-config-db.R`.
+#
+# A test that calls `test_con_<name>()` takes each of its snapshots with `variant = "live"`.
+# They are then kept in `_snaps/live/backend-<name>.md`,
+# and `_snaps/backend-<name>.md` holds only the snapshots of the tests that always run.
+# testthat writes a changed snapshot file anew from the tests that ran, without the skipped ones,
+# so in a shared file, accepting a change from a run without the server deletes every live snapshot.
+# DuckDB follows the rule although its live tests are skipped only where the duckdb package is missing:
+# the shared tests come from one template,
+# and a test without a database that is added to its file later is safe from the start.
 
 test_con_duckdb <- function() {
   test_con_backend("duckdb", pkg = "duckdb", server = FALSE)

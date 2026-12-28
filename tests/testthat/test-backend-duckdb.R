@@ -9,9 +9,14 @@
 
 # Live --------------------------------------------------------------------------------------
 
+# These tests are skipped only where the duckdb package is missing.
+# Each snapshot is taken with `variant = "live"` all the same, see `helper-backend.R` for the reason.
+
 test_that("dummy", {
-  # To avoid deletion of the snapshot file when duckdb is not installed
-  expect_snapshot({
+  # testthat keeps the snapshots of a skipped test only for a variant that the run has already written to.
+  # This snapshot is taken first and wherever the file runs,
+  # so that the live snapshots also survive a run in which the first live tests skip and later ones do not.
+  expect_snapshot(variant = "live", {
     "dummy"
   })
 })
@@ -34,17 +39,17 @@ test_that("dm_sql()", {
   # Using it here first keeps the conditions of that copy out of the snapshot.
   dm <- dm_for_filter_df()
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm %>%
       dm_sql(con)
   })
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm(x = data.frame(a = strrep("x", 300))) %>%
       dm_sql(con)
   })
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm(x = data.frame(a = strrep("x", 10000))) %>%
       dm_sql(con)
   })
@@ -55,7 +60,7 @@ test_that("build_copy_queries()", {
 
   dm <- dm_for_filter_df()
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm %>%
       build_copy_queries(con, .) %>%
       as.list() # to print full queries
@@ -104,6 +109,7 @@ test_that("a dm in the database prints its source and joins without matching NA"
 
   # The line that names the source carries the version and the location of the database.
   expect_snapshot(
+    variant = "live",
     transform = function(x) sub("^src: .*$", "src:  <source>", x),
     {
       remote

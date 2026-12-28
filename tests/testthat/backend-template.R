@@ -4,6 +4,8 @@
 # with the word BACKEND replaced by the name of the backend.
 # Edit a shared test here, and a test for one backend in its own file, outside the regions.
 # This file is no test file and is not part of the built package.
+#
+# Every snapshot of a live test is taken with `variant = "live"`, see `helper-backend.R` for the reason.
 
 # BEGIN generated: live
 test_that("dm_sql()", {
@@ -23,17 +25,17 @@ test_that("dm_sql()", {
   # Using it here first keeps the conditions of that copy out of the snapshot.
   dm <- dm_for_filter_df()
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm %>%
       dm_sql(con)
   })
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm(x = data.frame(a = strrep("x", 300))) %>%
       dm_sql(con)
   })
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm(x = data.frame(a = strrep("x", 10000))) %>%
       dm_sql(con)
   })
@@ -44,7 +46,7 @@ test_that("build_copy_queries()", {
 
   dm <- dm_for_filter_df()
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm %>%
       build_copy_queries(con, .) %>%
       as.list() # to print full queries
@@ -93,6 +95,7 @@ test_that("a dm in the database prints its source and joins without matching NA"
 
   # The line that names the source carries the version and the location of the database.
   expect_snapshot(
+    variant = "live",
     transform = function(x) sub("^src: .*$", "src:  <source>", x),
     {
       remote

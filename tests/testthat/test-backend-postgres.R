@@ -106,10 +106,13 @@ test_that("json_nest() and json_pack() queries for Postgres", {
 
 # These tests need a Postgres server and are skipped when `test_con_postgres()` finds none.
 # Each one creates its objects under names from `backend_name()` and removes them again.
+# Each snapshot is taken with `variant = "live"`, see `helper-backend.R` for the reason.
 
 test_that("dummy", {
-  # To avoid deletion of the snapshot file
-  expect_snapshot({
+  # testthat keeps the snapshots of a skipped test only for a variant that the run has already written to.
+  # This snapshot is taken first and wherever the file runs,
+  # so that the live snapshots also survive a run in which the first live tests skip and later ones do not.
+  expect_snapshot(variant = "live", {
     "dummy"
   })
 })
@@ -132,17 +135,17 @@ test_that("dm_sql()", {
   # Using it here first keeps the conditions of that copy out of the snapshot.
   dm <- dm_for_filter_df()
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm %>%
       dm_sql(con)
   })
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm(x = data.frame(a = strrep("x", 300))) %>%
       dm_sql(con)
   })
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm(x = data.frame(a = strrep("x", 10000))) %>%
       dm_sql(con)
   })
@@ -153,7 +156,7 @@ test_that("build_copy_queries()", {
 
   dm <- dm_for_filter_df()
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm %>%
       build_copy_queries(con, .) %>%
       as.list() # to print full queries
@@ -202,6 +205,7 @@ test_that("a dm in the database prints its source and joins without matching NA"
 
   # The line that names the source carries the version and the location of the database.
   expect_snapshot(
+    variant = "live",
     transform = function(x) sub("^src: .*$", "src:  <source>", x),
     {
       remote
@@ -593,7 +597,7 @@ test_that("dm_meta() data model on Postgres", {
   con_db <- test_con_postgres()
 
   # The same model as without a database, this time from queries that the server has to accept.
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     dm_meta(con_db) %>%
       dm_paste(options = c("select", "keys", "color"))
   })
@@ -628,7 +632,7 @@ test_that("dm_meta() contents on Postgres", {
       arrange(!!!syms(names))
   }
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     meta %>%
       dm_select_tbl(-schemata) %>%
       dm_zoom_to(table_constraints) %>%
@@ -659,7 +663,7 @@ test_that("`json_nest()` works on Postgres", {
   local <- tibble(grp = c(1, 1, 2, 2), a_i = letters[1:4], a_j = LETTERS[1:4])
   remote <- copy_to(con, local, name = backend_name("test_frame"), temporary = TRUE)
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     query <- remote %>%
       json_nest(a = starts_with("a")) %>%
       arrange(grp) %>%
@@ -693,7 +697,7 @@ test_that("`json_pack()` works on Postgres", {
   local <- tibble(grp = c(1, 1, 2, 2), a_i = letters[1:4], a_j = LETTERS[1:4])
   remote <- copy_to(con, local, name = backend_name("test_frame"), temporary = TRUE)
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     query <- json_pack(remote, a = starts_with("a")) %>% dbplyr::sql_render()
     # The name of the table changes from run to run
     gsub("test_frame_[_0-9]+", "test_frame_...", query)
@@ -889,7 +893,7 @@ test_that("dm_rows_append() works with autoincrement PKs and FKS on Postgres", {
       collect()
   )
 
-  expect_snapshot({
+  expect_snapshot(variant = "live", {
     local_dm$t1
     local_dm$t2
     local_dm$t3
