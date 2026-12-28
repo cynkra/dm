@@ -26,6 +26,7 @@ test_that("build_copy_queries snapshot test for pixarfilms", {
 
 
 test_that("build_copy_queries snapshot test for dm_for_filter()", {
+  # Copied to backend-template.R, to be removed here once every backend has its file.
   src_db <- my_db_test_src()
 
   skip_if_not_installed("testthat", "3.1.1")

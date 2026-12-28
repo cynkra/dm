@@ -70,6 +70,7 @@ test_that("default table repair works", {
 })
 
 test_that("copy_dm_to() fails legibly if target schema missing for MSSQL & Postgres", {
+  # Copied to test-backend-postgres.R, the rest moves to test-backend-mssql.R in the rollout.
   skip_if_src_not(c("mssql", "postgres"))
 
   src_db <- my_test_src()
@@ -83,6 +84,7 @@ test_that("copy_dm_to() fails legibly if target schema missing for MSSQL & Postg
 })
 
 test_that("copy_dm_to() fails legibly with schema argument for MSSQL & Postgres", {
+  # Copied to test-backend-postgres.R, the rest moves to test-backend-mssql.R in the rollout.
   skip_if_src_not(c("mssql", "postgres"))
 
   src_db <- my_test_src()
@@ -114,6 +116,7 @@ test_that("copy_dm_to() fails legibly with schema argument for MSSQL & Postgres"
 })
 
 test_that("copy_dm_to() works with schema argument for MSSQL & Postgres", {
+  # Copied to test-backend-postgres.R, the rest moves to test-backend-mssql.R in the rollout.
   skip_if_src_not(c("mssql", "postgres"))
 
   src_db <- my_test_src()
@@ -172,6 +175,7 @@ test_that("copy_dm_to() fails with schema argument for databases where schema is
 })
 
 test_that("copy_dm_to() works with autoincrement PKs and FKS on selected DBs", {
+  # Copied to test-backend-postgres.R, the rest moves to the files of SQLite, SQL Server and MariaDB in the rollout.
   skip_if_src_not(c("postgres", "sqlite", "mssql", "maria"))
 
   con_db <- my_test_con()

@@ -1,4 +1,5 @@
 test_that("schema handling on MSSQL and Postgres works", {
+  # Copied to test-backend-postgres.R, the rest moves to test-backend-mssql.R in the rollout.
   skip_if_src_not(c("mssql", "postgres"))
 
   src_db <- my_test_src()
@@ -91,36 +92,6 @@ test_that("schema handling on MSSQL and Postgres works", {
   expect_identical(
     tbl(src_db, remote_table_2[[1]]) %>% collect(),
     tibble(b = letters[1:5])
-  )
-})
-
-test_that("schema handling on Postgres works", {
-  skip_if_src_not("postgres")
-
-  src_db <- my_test_src()
-  con_db <- src_db$con
-
-  db_schema_create(con_db, "2-dm_schema_TEST")
-  DBI::dbWriteTable(
-    con_db,
-    DBI::Id(schema = "2-dm_schema_TEST", table = "test_schema_2"),
-    value = tibble(b = letters[1:5])
-  )
-
-  expect_identical(
-    sort(
-      filter(
-        db_schema_list(con_db, include_default = TRUE),
-        schema_name == "public" | schema_name == "2-dm_schema_TEST"
-      ) %>%
-        pull(schema_name)
-    ),
-    c("2-dm_schema_TEST", "public")
-  )
-
-  expect_message(
-    db_schema_drop(con_db, "2-dm_schema_TEST", force = TRUE),
-    "all objects"
   )
 })
 

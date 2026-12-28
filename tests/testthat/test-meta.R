@@ -6,6 +6,7 @@ test_that("dummy", {
 })
 
 test_that("dm_meta() data model", {
+  # Copied to test-backend-postgres.R, the rest moves to test-backend-mssql.R and test-backend-maria.R in the rollout.
   skip_if_schema_not_supported()
 
   expect_snapshot({

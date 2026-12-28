@@ -61,6 +61,21 @@ suppress_mssql_warning <- function(code) {
   }
 }
 
+# `copy_dm_to()` warns when it copies a dm with an autoincrement key to DuckDB,
+# also when it copies a fixture to the source that `DM_TEST_SRC=test-duckdb` names.
+# Only that warning is muffled, any other one still reaches the test.
+suppress_duckdb_autoinc_warning <- function(code) {
+  withCallingHandlers(
+    code,
+    warning = function(cnd) {
+      message <- conditionMessage(cnd)
+      if (grepl("Autoincrementing columns not yet supported for DuckDB", message, fixed = TRUE)) {
+        cnd_muffle(cnd)
+      }
+    }
+  )
+}
+
 # Detects the CI build that uncomments the "# INSTRUMENT: validate" lines,
 # in which every constructed dm is checked with dm_validate().
 is_instrumented_validation <- function() {

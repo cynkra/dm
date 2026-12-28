@@ -61,6 +61,9 @@ testthat::test_local(reporter = "summary")
 - `mssql` (SQL Server)
 - `duckdb`
 
+The live tests in `tests/testthat/test-backend-<name>.R` run against a server only on request:
+set `DM_TEST_LIVE` to a comma-separated list of backends, such as `DM_TEST_LIVE=postgres`, or name the backend in `DM_TEST_SRC`.
+
 ---
 
 *This file should be updated as new patterns are discovered.*

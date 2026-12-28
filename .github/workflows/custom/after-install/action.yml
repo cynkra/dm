@@ -3,11 +3,25 @@ name: 'Custom steps to run after R packages are installed'
 runs:
   using: "composite"
   steps:
+    # A matrix entry gets the server that its DM_TEST_SRC names, and no other.
+    # The smoke job (job id `rcc-smoke`, no DM_TEST_SRC) runs the suite on data
+    # frames, and with it the live sections of `tests/testthat/test-backend-*.R`,
+    # which test against the servers that DM_TEST_LIVE names and skip the others.
+    # It therefore gets every server that can share its runner: Postgres on
+    # port 5432 and MariaDB on port 3306, set up exactly as for their matrix
+    # entries, so that `test_src_postgres()` and `test_src_maria()` in
+    # `tests/testthat/helper-config-db.R` connect with their defaults.
+    # Not in the smoke job: MySQL, which wants the port and socket that MariaDB
+    # holds, and SQL Server, which Microsoft does not package for the smoke
+    # job's ubuntu-26.04 (see `.github/versions-matrix.R`).
+    # The condition names the job because every other job that runs this
+    # action without DM_TEST_SRC, such as the R version entries of the matrix,
+    # has to stay without a server.
     - uses: ankane/setup-postgres@v1
-      if: env.DM_TEST_SRC == 'test-postgres'
+      if: env.DM_TEST_SRC == 'test-postgres' || github.job == 'rcc-smoke'
 
     - name: Create database
-      if: env.DM_TEST_SRC == 'test-postgres'
+      if: env.DM_TEST_SRC == 'test-postgres' || github.job == 'rcc-smoke'
       run: |
         createdb ${USER}
       shell: bash
@@ -26,7 +40,7 @@ runs:
     # `ubuntu-24.04`. 12.3 is the current LTS, what the download page serves for
     # Resolute, and the action's own default.
     - uses: ankane/setup-mariadb@v1
-      if: env.DM_TEST_SRC == 'test-maria'
+      if: env.DM_TEST_SRC == 'test-maria' || github.job == 'rcc-smoke'
       with:
         mariadb-version: "12.3"
 
@@ -42,7 +56,7 @@ runs:
         mysql-version: "8.4"
 
     - name: Create database (MariaDB), set it to UTF-8, add time zone info
-      if: env.DM_TEST_SRC == 'test-maria' || env.DM_TEST_SRC == 'test-mysql-maria'
+      if: env.DM_TEST_SRC == 'test-maria' || env.DM_TEST_SRC == 'test-mysql-maria' || github.job == 'rcc-smoke'
       # MariaDB renamed its client binaries to `mariadb*` in 11.0 and keeps the
       # `mysql*` names as deprecated symlinks, so prefer the name the server
       # actually ships. The MySQL entry of the matrix has no `mariadb` binary
@@ -50,6 +64,15 @@ runs:
       run: |
         client="$(command -v mariadb || command -v mysql)"
         "${client}" -e "CREATE DATABASE IF NOT EXISTS test; ALTER DATABASE test CHARACTER SET 'utf8'; FLUSH PRIVILEGES;"
+      shell: bash
+
+    # Live tests against a server are opt-in, see `tests/testthat/helper-backend.R`.
+    # A backend that is named here fails the job if its server does not answer.
+    # MariaDB is provisioned above but not named until `test-backend-maria.R` exists.
+    - name: Opt in to live backend tests
+      if: github.job == 'rcc-smoke'
+      run: |
+        echo "DM_TEST_LIVE=postgres" | tee -a $GITHUB_ENV
       shell: bash
 
     - uses: ankane/setup-sqlserver@v1

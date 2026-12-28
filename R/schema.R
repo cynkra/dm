@@ -75,18 +75,23 @@ db_schema_list.src_dbi <- function(con, include_default = TRUE, ...) {
 
 #' @export
 db_schema_list.PqConnection <- function(con, include_default = TRUE, ...) {
+  DBI::dbGetQuery(con, sql_schema_list_postgres(include_default)) %>%
+    as_tibble()
+}
+
+# The `sql_schema_*_postgres()` functions build the statements
+# that the Postgres methods of `db_schema_*()` run.
+# They are separate so that tests can inspect the statements without a server.
+# They take identifiers that are already quoted, because quoting needs a connection.
+sql_schema_list_postgres <- function(include_default = TRUE) {
   default_if_true <- if_else(include_default, "", ", 'public'")
-  DBI::dbGetQuery(
-    con,
-    glue::glue(
-      "SELECT schema_name, schema_owner FROM information_schema.schemata WHERE
+  glue::glue(
+    "SELECT schema_name, schema_owner FROM information_schema.schemata WHERE
     schema_name NOT IN ('information_schema', 'pg_catalog'{default_if_true})
     AND schema_name NOT LIKE 'pg_toast%'
     AND schema_name NOT LIKE 'pg_temp_%'
     ORDER BY schema_name"
-    )
-  ) %>%
-    as_tibble()
+  )
 }
 
 #' @export
@@ -212,9 +217,13 @@ db_schema_create.src_dbi <- function(con, schema, ...) {
 
 #' @export
 db_schema_create.PqConnection <- function(con, schema, ...) {
-  DBI::dbExecute(con, glue("CREATE SCHEMA {DBI::dbQuoteIdentifier(con, schema)}"))
+  DBI::dbExecute(con, sql_schema_create_postgres(DBI::dbQuoteIdentifier(con, schema)))
   message(glue::glue("Schema {tick(sql_to_character(con, schema))} created."))
   invisible(NULL)
+}
+
+sql_schema_create_postgres <- function(schema_quoted) {
+  glue("CREATE SCHEMA {schema_quoted}")
 }
 
 #' @export
@@ -370,12 +379,13 @@ db_schema_drop.PqConnection <- function(con, schema, force = FALSE, ...) {
     force_infix <- ""
     force_suffix <- ""
   }
-  DBI::dbExecute(
-    con,
-    glue("DROP SCHEMA {DBI::dbQuoteIdentifier(con, schema)}{force_suffix}")
-  )
+  DBI::dbExecute(con, sql_schema_drop_postgres(DBI::dbQuoteIdentifier(con, schema), force_suffix))
   message(glue::glue("Dropped schema {tick(sql_to_character(con, schema))}{force_infix}."))
   invisible(NULL)
+}
+
+sql_schema_drop_postgres <- function(schema_quoted, suffix = "") {
+  glue("DROP SCHEMA {schema_quoted}{suffix}")
 }
 
 #' @export
