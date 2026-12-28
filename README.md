@@ -106,7 +106,8 @@ pak::pak("cynkra/dm")
 ## Usage
 
 Putting data frames into a dm takes one call to [`dm()`](https://dm.cynkra.com/reference/dm.html),
-followed by one call for each primary key and foreign key, here for three tables from {nycflights13}:
+followed by one call for each primary key and foreign key.
+This example uses three tables from {nycflights13}:
 
 ``` r
 library(dm)
@@ -127,10 +128,10 @@ flights_dm
 #> Foreign keys: 2
 ```
 
-The ready-made [`dm_nycflights13()`](https://dm.cynkra.com/reference/dm_nycflights13.html) also includes the `planes` and `weather` tables, and by default uses a subset of the data
-(see [Getting started](https://dm.cynkra.com/articles/dm.html) for details,
+The ready-made [`dm_nycflights13()`](https://dm.cynkra.com/reference/dm_nycflights13.html) also includes the `planes` and `weather` tables, and by default uses a subset of the data.
+See [Getting started](https://dm.cynkra.com/articles/dm.html) for details,
 or [Create a dm object from data frames](https://dm.cynkra.com/articles/howto-dm-df.html)
-and [from a database](https://dm.cynkra.com/articles/howto-dm-db.html) for your own data).
+and [from a database](https://dm.cynkra.com/articles/howto-dm-db.html) for your own data.
 
 ``` r
 dm <- dm_nycflights13(table_description = TRUE)
