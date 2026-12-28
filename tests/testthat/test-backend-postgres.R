@@ -104,14 +104,15 @@ test_that("json_nest() and json_pack() queries for Postgres", {
 
 # Live --------------------------------------------------------------------------------------
 
-# These tests need a Postgres server and are skipped when `test_con_postgres()` finds none.
+# These tests need a Postgres server and are skipped unless the run asks for Postgres,
+# with `DM_TEST_LIVE=postgres` or by `DM_TEST_SRC`, see `helper-backend.R`.
 # Each one creates its objects under names from `backend_name()` and removes them again.
-# Each snapshot is taken with `variant = "live"`, see `helper-backend.R` for the reason.
+# Each snapshot is taken with `variant = "live"`, `helper-backend.R` says why.
 
 test_that("dummy", {
-  # testthat keeps the snapshots of a skipped test only for a variant that the run has already written to.
-  # This snapshot is taken first and wherever the file runs,
-  # so that the live snapshots also survive a run in which the first live tests skip and later ones do not.
+  # testthat keeps the snapshots of a skipped test only for a variant that the run already wrote to.
+  # This snapshot is taken first and wherever the file runs.
+  # The live snapshots then survive a run in which the first live tests skip and later ones do not.
   expect_snapshot(variant = "live", {
     "dummy"
   })

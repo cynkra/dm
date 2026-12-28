@@ -10,12 +10,12 @@
 # Live --------------------------------------------------------------------------------------
 
 # These tests are skipped only where the duckdb package is missing.
-# Each snapshot is taken with `variant = "live"` all the same, see `helper-backend.R` for the reason.
+# Each snapshot is taken with `variant = "live"` all the same, `helper-backend.R` says why.
 
 test_that("dummy", {
-  # testthat keeps the snapshots of a skipped test only for a variant that the run has already written to.
-  # This snapshot is taken first and wherever the file runs,
-  # so that the live snapshots also survive a run in which the first live tests skip and later ones do not.
+  # testthat keeps the snapshots of a skipped test only for a variant that the run already wrote to.
+  # This snapshot is taken first and wherever the file runs.
+  # The live snapshots then survive a run in which the first live tests skip and later ones do not.
   expect_snapshot(variant = "live", {
     "dummy"
   })

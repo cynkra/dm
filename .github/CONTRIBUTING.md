@@ -52,6 +52,13 @@ Additionally `my_db_test_src()` will return the relevant database.
 In order to test databases locally (typically to debug if CI tests fails and we can't debug from the online log)
   we can set the environ variable "DM_TEST_SRC" to "postgres", "mariadb", "mssql", "duckdb" or "sqlite".
   You might have to setup credentials in "helper-config-db.R" to do so.
+* The files "test-backend-<name>.R" hold the tests for one database management system.
+  Their live sections connect to that database whatever "DM_TEST_SRC" is, through `test_con_<name>()` in "helper-backend.R".
+  Live tests against a server are opt-in, because they write to the database that the connection defaults resolve to:
+  set the environment variable "DM_TEST_LIVE" to the backends to test, separated by commas, as in `DM_TEST_LIVE=postgres,maria`.
+  The backend that "DM_TEST_SRC" names is tested live too.
+  Without either, these tests are skipped, and with it, they fail if the driver package or the server is missing.
+  DuckDB and SQLite run in memory and need no opt-in.
 * Some useful expectations can be found in "helper-expectations.R".
 * In "helper-skip.R" are some helpers to skip tests in some contexts, these might be useful for instance if a feature is not supported on some databases.
 * When using `expect_snapshot()` on a DBMS dependent call (i.e a call that uses `dm_for_filter()` or copies to `my_db_test_src()`), 

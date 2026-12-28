@@ -5,7 +5,7 @@
 # Edit a shared test here, and a test for one backend in its own file, outside the regions.
 # This file is no test file and is not part of the built package.
 #
-# Every snapshot of a live test is taken with `variant = "live"`, see `helper-backend.R` for the reason.
+# Every snapshot of a live test is taken with `variant = "live"`, `helper-backend.R` says why.
 
 # BEGIN generated: live
 test_that("dm_sql()", {
