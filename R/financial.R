@@ -7,6 +7,7 @@
 #' which requires the duckdb package.
 #' The connection is established once per session,
 #' subsequent calls return the same connection.
+#' Do not disconnect this shared connection or write to it, use [copy_dm_to()] to create a copy that you can modify.
 #'
 #' @details
 #' The data was obtained from the
@@ -17,6 +18,7 @@
 #'
 #' - The `trans` table contains only the transactions from the fourth quarter of 1998 for accounts with a loan.
 #' - The values of the `id` columns, and of the foreign key columns that refer to them, are row numbers.
+#' - Some numeric columns have a different type, e.g., `loans$amount` is now an integer column.
 #' - The `tkeys` table is missing.
 #'
 #' @return A `dm` object.

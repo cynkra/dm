@@ -21,6 +21,7 @@ The data is included in the package as Parquet files and loaded into an in-memor
 which requires the duckdb package.
 The connection is established once per session,
 subsequent calls return the same connection.
+Do not disconnect this shared connection or write to it, use \code{\link[=copy_dm_to]{copy_dm_to()}} to create a copy that you can modify.
 
 \code{dm_financial_sqlite()} copies the data to a temporary SQLite database.
 The data is copied once per session, subsequent calls return the same database.
@@ -35,6 +36,7 @@ The included data differs from the data on that server:
 \itemize{
 \item The \code{trans} table contains only the transactions from the fourth quarter of 1998 for accounts with a loan.
 \item The values of the \code{id} columns, and of the foreign key columns that refer to them, are row numbers.
+\item Some numeric columns have a different type, e.g., \code{loans$amount} is now an integer column.
 \item The \code{tkeys} table is missing.
 }
 }

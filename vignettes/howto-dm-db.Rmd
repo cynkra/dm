@@ -105,7 +105,7 @@ For more information on keys and a crash course on databases, see `vignette("how
 In many cases, `dm_from_con()` already returns a dm with all keys set.
 If not, as for our DuckDB database, dm allows us to define primary and foreign keys ourselves.
 
-The function `dm_financial()` returns a dm for the same data with all keys defined.
+The function `dm_financial()` returns a dm for the same data with keys defined.
 Its diagram illustrates the intended relationships between tables.
 
 ``````{r diagram}
