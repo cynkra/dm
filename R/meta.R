@@ -660,7 +660,7 @@ tbl_lc <- function(con, name, vars) {
     # It falls back to `DBI::dbQuoteIdentifier()` only where it knows no dialect, as for DuckDB.
     # The dialects of Postgres, MariaDB, MySQL and SQLite quote like their DBI drivers.
     # The one for SQL Server writes `[x]` where the driver writes `"x"`, which T-SQL reads the same.
-    # In any case, this is how dbplyr quotes the query that it puts around this one in `tbl()` below.
+    # In any case, this is how dbplyr quotes the query that it puts around this one in `tbl()`.
     quoted_vars <- dbplyr::sql_escape_ident(con_from_src_or_con(con), vars)
     from <- sql(paste0(
       "SELECT ",

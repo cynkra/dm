@@ -61,7 +61,7 @@ suppress_mssql_warning <- function(code) {
   }
 }
 
-# `copy_dm_to()` warns about every autoincrement key that it copies to DuckDB,
+# `copy_dm_to()` warns when it copies a dm with an autoincrement key to DuckDB,
 # also when it copies a fixture to the source that `DM_TEST_SRC=test-duckdb` names.
 # Only that warning is muffled, any other one still reaches the test.
 suppress_duckdb_autoinc_warning <- function(code) {
