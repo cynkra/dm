@@ -53,6 +53,8 @@ reference:
     by pointing to a primary or unique key in another table.
     See also `vignette("howto-dm-theory")`.
   contents:
+  - dm_add_fk
+  - dm_add_rk
   - matches("_fk")
   - -enum_fk_candidates
   - -dm_enum_fk_candidates

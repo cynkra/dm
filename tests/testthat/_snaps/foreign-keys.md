@@ -247,6 +247,86 @@
       Error in `dm_add_fk()`:
       ! Can't rename variables in this context.
 
+# dm_add_fk() rejects a key length mismatch
+
+    Code
+      dm_add_fk(my_dm, child, c(x, y), parent)
+    Condition
+      Error in `dm_add_fk()`:
+      ! length(ref_col_name) == length(col_name) is not TRUE
+
+# dm_add_rk() output
+
+    Code
+      dm(parent = tibble(a = 1, b = 1), child = tibble(x = 1, y = 1)) %>% dm_add_pk(
+        parent, c(a, b)) %>% dm_add_rk(parent, c(x, y), child, on_delete = "cascade") %>%
+        dm_get_all_fks()
+    Output
+      # A tibble: 1 x 5
+        child_table child_fk_cols parent_table parent_key_cols on_delete
+        <chr>       <keys>        <chr>        <keys>          <chr>    
+      1 child       x, y          parent       a, b            cascade  
+
+# dm_add_rk() errors
+
+    Code
+      dm_add_rk(no_pk, parent, x, child)
+    Condition
+      Error in `dm_add_rk()`:
+      ! ref_table parent needs a primary key first. Use `dm_enum_pk_candidates()` to find appropriate columns and `dm_add_pk()` to define a primary key.
+    Code
+      dm_add_rk(my_dm, parent, x, child, a)
+    Condition
+      Error in `dm_add_rk()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * ..1 = a
+      i Did you forget to name an argument?
+    Code
+      dm_add_rk(dm_zoom_to(my_dm, parent), parent, x, child)
+    Condition
+      Error in `dm_add_rk()`:
+      ! Not supported on a <dm_zoomed>. Consider using one of `dm_update_zoomed()`, `dm_insert_zoomed()` or `dm_discard_zoomed()` first.
+    Code
+      dm_add_rk(my_dm, parent, x, child, check = TRUE)
+    Condition
+      Error in `dm_add_rk()`:
+      ! Column (`x`) of table child contains values (see examples above) that are not present in column (`a`) of table parent.
+    Code
+      dm_add_rk(my_dm, parent, z, child)
+    Condition
+      Error in `dm_add_rk()`:
+      ! Can't select columns that don't exist.
+      x Column `z` doesn't exist.
+    Code
+      dm_add_rk(my_dm, parent, c(zz = x), child)
+    Condition
+      Error in `dm_add_rk()`:
+      ! Can't rename variables in this context.
+    Code
+      dm_add_rk(my_dm, parent, table = child)
+    Condition
+      Error in `dm_add_rk()`:
+      ! `columns` is absent but must be supplied.
+    Code
+      dm_add_rk(my_dm, parent, x)
+    Condition
+      Error in `dm_add_rk()`:
+      ! Must pass `table` argument.
+    Code
+      dm_add_rk(my_dm, parent, x, child, on_delete = "bogus")
+    Condition
+      Error in `dm_add_rk()`:
+      ! `on_delete` must be one of "no_action" or "cascade", not "bogus".
+
+# dm_add_rk() rejects a key length mismatch
+
+    Code
+      dm_add_rk(my_dm, parent, c(x, y), child)
+    Condition
+      Error in `dm_add_rk()`:
+      ! length(ref_col_name) == length(col_name) is not TRUE
+
 # dm_get_all_fks() with parent_table arg
 
     Code
