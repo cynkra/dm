@@ -263,6 +263,19 @@ test_that("enum_fk_candidates() works properly", {
   )
 })
 
+test_that("dm_enum_fk_candidates() returns `why` without ANSI escape codes (#1156)", {
+  withr::local_options(cli.num_colors = 256)
+
+  why <-
+    dm(parent = tibble(pk = 1), child = tibble(fk = "a")) %>%
+    dm_add_pk(parent, pk) %>%
+    dm_enum_fk_candidates(child, parent) %>%
+    pull(why)
+
+  expect_match(why, "Can't join")
+  expect_no_match(why, "\033", fixed = TRUE)
+})
+
 test_that("can add foreign key with cascade", {
   expect_snapshot({
     dm(a = tibble(x = 1), b = tibble(x = 1)) %>%
