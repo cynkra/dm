@@ -11,15 +11,38 @@ dm_financial_sqlite()
 }
 \value{
 A \code{dm} object.
+For \code{dm_financial()}, the tables are stored on a DuckDB connection,
+for \code{dm_financial_sqlite()}, on an SQLite connection.
 }
 \description{
-\code{dm_financial()} creates an example \code{\link{dm}} object from the tables at https://relational.fel.cvut.cz/dataset/Financial.
+\code{dm_financial()} creates an example \code{\link{dm}} object from the Financial data set of the PKDD'99 Discovery Challenge,
+with data about the clients, accounts and loans of a Czech bank.
+The data is included in the package as Parquet files and loaded into an in-memory DuckDB database,
+which requires the duckdb package.
 The connection is established once per session,
 subsequent calls return the same connection.
+Do not disconnect this shared connection or write to it, use \code{\link[=copy_dm_to]{copy_dm_to()}} to create a copy that you can modify.
 
 \code{dm_financial_sqlite()} copies the data to a temporary SQLite database.
-The data is downloaded once per session, subsequent calls return the same database.
+The data is copied once per session, subsequent calls return the same database.
 The \code{trans} table is excluded due to its size.
+}
+\details{
+The data was obtained from the
+\href{https://huggingface.co/datasets/stanford-star/redelex}{redelex collection} on Hugging Face.
+It is also known as the Berka data set,
+published on \href{https://www.kaggle.com/datasets/marceloventura/the-berka-dataset}{Kaggle}
+under the CC0 1.0 license (public domain).
+
+In dm 1.1.2 and earlier, \code{dm_financial()} connected to a public MariaDB server
+that hosted the same data set and is no longer available.
+The included data differs from the data on that server:
+\itemize{
+\item The \code{trans} table contains only the transactions from the fourth quarter of 1998 for accounts with a loan.
+\item The values of the \code{id} columns, and of the foreign key columns that refer to them, are row numbers.
+\item Some numeric columns have a different type, e.g., \code{loans$amount} is now an integer column.
+\item The \code{tkeys} table is missing.
+}
 }
 \examples{
 \dontshow{if (dm:::dm_has_financial() && rlang::is_installed("DiagrammeR")) withAutoprint(\{ # examplesIf}

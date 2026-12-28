@@ -1,5 +1,6 @@
 arg
 atributes
+Berka
 bijective
 BT
 cardinalities
@@ -8,6 +9,7 @@ cdm
 CMD
 Codecov
 csv
+CTU
 cvut
 cynkra
 cz
@@ -26,6 +28,8 @@ dm’
 dplyr
 dplyr's
 DT
+duckdb
+DuckDB
 dynafilter
 energie
 FIXME
@@ -34,6 +38,7 @@ FK
 GmbH
 hexcoded
 injective
+Kaggle
 lifecycle
 Lifecycle
 memoizes
@@ -42,6 +47,7 @@ NSE
 nycflights
 onwards
 pipeable
+PKDD
 pkgdown
 polyply
 postgres
@@ -52,6 +58,7 @@ RDBMS
 RDBMSs
 readme
 README
+redelex
 RMariaDB
 RPostgres
 RPostgreSQL

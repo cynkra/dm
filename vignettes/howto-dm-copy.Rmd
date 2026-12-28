@@ -190,10 +190,10 @@ my_dm_sqlite_resid$loans_residuals
 Persistence, because it is intended to make permanent changes, requires write access to the source RDBMS.
 The code below is a repeat of the code
 that opened the [Copying and persisting individual tables](#copying-tables) section at the beginning of the tutorial.
-It uses the {dm} convenience function `dm_financial()` to create a dm object corresponding to a data model from a public dataset repository.
-The dm object is downloaded locally first, before deploying it to a local SQLite database.
+It uses the {dm} convenience function `dm_financial()` to create a dm object for a financial dataset, stored in an in-memory DuckDB database.
+The dm object is collected into local data frames first, before deploying it to a local SQLite database.
 
-`dm_select_tbl()` is used to exclude the transaction table `trans` due to its size,
+`dm_select_tbl()` is used to exclude the transaction table `trans`, the largest table in the model,
 then the `collect()` method retrieves the remaining tables and returns them as a local dm object.
 
 ``````{r }

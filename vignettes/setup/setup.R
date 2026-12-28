@@ -4,7 +4,7 @@ default_eval <- function() {
 }
 
 knitr::opts_chunk$set(
-  error = (Sys.getenv("IN_PKGDOWN") == "") || !dm:::dm_has_financial(),
+  error = Sys.getenv("IN_PKGDOWN") == "",
   # Only build vignettes:
   # - on pkgdown
   # - if not running in GitHub Actions

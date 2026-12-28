@@ -581,32 +581,3 @@ test_that("dm_meta() keys hold when two tables share a constraint name", {
   constraints <- dm_examine_constraints(meta, .progress = FALSE)
   expect_true(all(constraints$is_key))
 })
-
-test_that("dm_from_con() with mariaDB", {
-  skip_if_offline()
-  skip_if_not(dm_has_financial())
-
-  my_db <- RMariaDB::dbConnect(
-    RMariaDB::MariaDB(),
-    username = "guest",
-    password = "ctu-relational",
-    dbname = "Financial_ijs",
-    host = "relational.fel.cvut.cz"
-  )
-  # RMariaDB warns about a connection that is garbage-collected while open.
-  # From 1.4.0 it signals that warning in the next call into the package,
-  # which on the MariaDB and MySQL sources is an unrelated later test.
-  withr::defer(DBI::dbDisconnect(my_db))
-  my_dm <- dm_from_con(my_db, learn_keys = TRUE)
-  expect_snapshot(dm::dm_get_all_fks(my_dm))
-  expect_snapshot(dm::dm_get_all_pks(my_dm))
-
-  # multiple schemata work
-  my_dm <- dm_from_con(
-    my_db,
-    schema = c("Accidents", "Ad", "Financial_std"),
-    learn_keys = TRUE
-  )
-  expect_snapshot(dm::dm_get_all_fks(my_dm))
-  expect_snapshot(dm::dm_get_all_pks(my_dm))
-})

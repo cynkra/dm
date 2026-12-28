@@ -27,33 +27,34 @@ it can import all the tables in the database, the active schema, or a limited se
 For some RDBMS, such as Postgres, SQL Server and MariaDB,
 primary and foreign keys are also imported and do not have to be manually added afterwards.
 
-To demonstrate, we will connect to a `r href("relational dataset repository", "https://relational.fel.cvut.cz/")` with a database server
-that is publicly accessible without registration.
-It hosts a `r href("financial dataset", "https://relational.fel.cvut.cz/dataset/Financial")`
-that contains loan data along with relevant account information and transactions.
-We chose this dataset because the relationships between `loan`, `account`,
-and `transactions` tables are a good representation of databases that record real-world business transactions.
+To demonstrate, we will use a financial dataset that contains loan data along with relevant account information and transactions.
+We chose this dataset because the relationships between `loans`, `accounts`,
+and `trans` tables are a good representation of databases that record real-world business transactions.
+The data used to be served by a public MariaDB server, the CTU relational dataset repository.
+Today, it is available from the `r href("redelex collection", "https://huggingface.co/datasets/stanford-star/redelex")`,
+and a part of it is included in {dm} as Parquet files.
 
-Below, we open a connection to the publicly accessible database server using their documented connection parameters.
+Below, we open a connection to an in-memory `r href("DuckDB", "https://duckdb.org/")` database and create a table from each of these files.
+In your own RDBMS, the tables will already exist.
 Connection details vary from database to database.
 Before connecting to your own RDBMS, you may want to read `vignette("DBI", package = "DBI")` for further information.
 
+``````{r connect, message = FALSE}
+library(DBI)
 
-``````{r eval = FALSE}
-library(RMariaDB)
+my_db_fun <- function() {
+  con <- dbConnect(duckdb::duckdb())
 
-my_db <- dbConnect(
-  MariaDB(),
-  username = "guest",
-  password = "ctu-relational",
-  dbname = "Financial_ijs",
-  host = "relational.fel.cvut.cz"
-)
-``````
+  tables <- c("accounts", "cards", "clients", "disps", "districts", "loans", "orders", "trans")
+  for (table in tables) {
+    path <- system.file("extdata", "financial", paste0(table, ".parquet"), package = "dm")
+    dbExecute(con, paste0("CREATE TABLE ", table, " AS FROM ", dbQuoteString(con, path)))
+  }
 
-``````{r echo = FALSE}
-library(RMariaDB)
-my_db <- dm:::financial_db_con()
+  con
+}
+
+my_db <- my_db_fun()
 ``````
 
 Creating a dm object takes a single call to `dm_from_con()` with the DBI connection object as its argument.
@@ -61,9 +62,12 @@ Creating a dm object takes a single call to `dm_from_con()` with the DBI connect
 ``````{r}
 library(dm)
 
-my_dm <- dm_from_con(my_db)
+my_dm <- dm_from_con(my_db, learn_keys = FALSE)
 my_dm
 ``````
+
+With `learn_keys = FALSE`, only the tables are imported.
+Omit this argument for an RDBMS from which {dm} can import the keys.
 
 The components of the `my_dm` object are lazy tables powered by {[dbplyr](https://dbplyr.tidyverse.org/)}.
 {dbplyr} translates the {[dplyr](https://dplyr.tidyverse.org/)} grammar of data manipulation into queries the database server understands.
@@ -99,18 +103,16 @@ They specify the relationships that gives us the *relational* database.
 For more information on keys and a crash course on databases, see `vignette("howto-dm-theory")`.
 
 In many cases, `dm_from_con()` already returns a dm with all keys set.
-If not, dm allows us to define primary and foreign keys ourselves.
-For this, we use `learn_keys = FALSE` to obtain a `dm` object with only the tables.
+If not, as for our DuckDB database, dm allows us to define primary and foreign keys ourselves.
 
-``````{r load}
-library(dm)
+The function `dm_financial()` returns a dm for the same data with keys defined.
+Its diagram illustrates the intended relationships between tables.
 
-fin_dm <- dm_from_con(my_db, learn_keys = FALSE)
-fin_dm
+``````{r diagram}
+dm_financial() %>%
+  dm_draw()
 ``````
 
-The `r href("model diagram", "https://relational.fel.cvut.cz/assets/img/datasets-generated/financial.svg")`
-provided by our test database loosely illustrates the intended relationships between tables.
 In the diagram, we can see that the `loans` table should be linked to the `accounts` table.
 Below, we create those links in 3 steps:
 
@@ -159,19 +161,10 @@ unserialize(serialize(my_dm_keys, NULL))
 ``````
 
 The connection is tightly coupled with the tables in the dm object and cannot be replaced.
-A practical solution is to define, for each dm object your project uses, a function that recreates it using a new database connection:
+A practical solution is to define, for each dm object your project uses, a function that recreates it using a new database connection.
+Here, we reuse the `my_db_fun()` function defined above:
 
 ``````{r }
-my_db_fun <- function() {
-  dbConnect(
-    MariaDB(),
-    username = "guest",
-    password = "ctu-relational",
-    dbname = "Financial_ijs",
-    host = "relational.fel.cvut.cz"
-  )
-}
-
 my_dm_fun <- function(my_db = my_db_fun()) {
   loans <- tbl(my_db, "loans")
   accounts <- tbl(my_db, "accounts")
@@ -183,13 +176,7 @@ my_dm_fun <- function(my_db = my_db_fun()) {
 }
 ``````
 
-``````{r echo = FALSE}
-my_db_fun <- function() {
-  dm:::financial_db_con()
-}
-``````
-
-``````{r echo = FALSE}
+``````{r echo = FALSE, message = FALSE}
 my_dm_fun() %>%
   dm_draw()
 ``````
