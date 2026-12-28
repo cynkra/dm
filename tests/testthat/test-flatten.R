@@ -370,8 +370,9 @@ test_that("`dm_flatten_to_tbl(.recursive = TRUE)` works if a compound primary ke
     dm_add_fk(y, c(c2, c1), z) %>%
     dm_add_fk(z, e2, w)
 
-  expect_identical(
-    dm_flatten_to_tbl(dm, x, .recursive = TRUE),
+  dm_src <- copy_to_my_test_src(dm, "dm")
+  expect_equivalent_tbl(
+    dm_flatten_to_tbl(dm_src, x, .recursive = TRUE),
     tibble(a = 1:2, b1 = 1:2, b2 = 3:4, d = 5:6, f = 7:8, h = 9:10)
   )
 })
@@ -393,8 +394,9 @@ test_that("`dm_flatten_to_tbl(.recursive = TRUE)` tells apart key columns with t
     dm_add_fk(y, id, z) %>%
     dm_add_fk(x, id, w)
 
-  expect_identical(
-    dm_flatten_to_tbl(dm, x, y, z, w, .recursive = TRUE),
+  dm_src <- copy_to_my_test_src(dm, "dm")
+  expect_equivalent_tbl(
+    dm_flatten_to_tbl(dm_src, x, y, z, w, .recursive = TRUE),
     tibble(
       id = 1:2,
       y_id = 2:1,
@@ -403,6 +405,95 @@ test_that("`dm_flatten_to_tbl(.recursive = TRUE)` tells apart key columns with t
       w_val = c("w1", "w2")
     )
   )
+})
+
+test_that("`dm_flatten_to_tbl(.recursive = TRUE)` finds foreign keys that get a suffix in a join (#2234)", {
+  # `y$id` becomes `id.y`, `x$id` keeps its name because it is used in the join
+  dm <-
+    dm(
+      x = tibble(id = 1:2),
+      y = tibble(c = 1:2, id = 2:1),
+      z = tibble(e = 1:2, zv = c("z1", "z2")),
+      w = tibble(g = 1:2, wv = c("w1", "w2"))
+    ) %>%
+    dm_add_pk(x, id) %>%
+    dm_add_pk(y, c) %>%
+    dm_add_pk(z, e) %>%
+    dm_add_pk(w, g) %>%
+    dm_add_fk(x, id, y) %>%
+    dm_add_fk(y, id, z) %>%
+    dm_add_fk(y, c, w)
+
+  dm_src <- copy_to_my_test_src(dm, "dm")
+  expect_equivalent_tbl(
+    dm_flatten_to_tbl(dm_src, x, .recursive = TRUE),
+    tibble(id = 1:2, id.y = 2:1, zv = c("z2", "z1"), wv = c("w1", "w2"))
+  )
+})
+
+test_that("`dm_flatten_to_tbl(.recursive = TRUE)` finds foreign keys if both sides get a suffix (#2234)", {
+  # `x$id` becomes `id.x` and `y$id` becomes `id.y`, both are needed later
+  dm <-
+    dm(
+      x = tibble(id = 1:2, b = 2:1),
+      y = tibble(c = 1:2, id = 2:1),
+      z = tibble(e = 1:2, zv = c("z1", "z2")),
+      w = tibble(g = 1:2, wv = c("w1", "w2"))
+    ) %>%
+    dm_add_pk(x, id) %>%
+    dm_add_pk(y, c) %>%
+    dm_add_pk(z, e) %>%
+    dm_add_pk(w, g) %>%
+    dm_add_fk(x, b, y) %>%
+    dm_add_fk(y, id, z) %>%
+    dm_add_fk(x, id, w)
+
+  dm_src <- copy_to_my_test_src(dm, "dm")
+  expect_equivalent_tbl(
+    dm_flatten_to_tbl(dm_src, x, y, z, w, .recursive = TRUE),
+    tibble(id.x = 1:2, b = 2:1, id.y = 1:2, zv = c("z1", "z2"), wv = c("w1", "w2"))
+  )
+})
+
+test_that("`dm_flatten_to_tbl(.recursive = TRUE)` works if a foreign key points to a unique key (#2234)", {
+  dm <-
+    dm(
+      x = tibble(a = 1:2, b = 11:12),
+      y = tibble(c = 1:2, u = 12:11, d = c("y1", "y2")),
+      z = tibble(e = 11:12, f = c("z1", "z2"))
+    ) %>%
+    dm_add_pk(x, a) %>%
+    dm_add_pk(y, c) %>%
+    dm_add_uk(y, u) %>%
+    dm_add_pk(z, e) %>%
+    dm_add_fk(x, b, y, u) %>%
+    dm_add_fk(y, u, z)
+
+  dm_src <- copy_to_my_test_src(dm, "dm")
+  expect_equivalent_tbl(
+    dm_flatten_to_tbl(dm_src, x, .recursive = TRUE),
+    tibble(a = 1:2, b = 11:12, c = 2:1, d = c("y2", "y1"), f = c("z1", "z2"))
+  )
+})
+
+test_that("`dm_flatten_to_tbl(.recursive = TRUE)` matches ancestors without a match in the parent table (#2234)", {
+  # `x$b == 5` has no match in `y` but in `z`, this is what consecutive joins give
+  dm <-
+    dm(
+      x = tibble(a = 1:2, b = c(2, 5)),
+      y = tibble(c = 2, d = 3),
+      z = tibble(e = c(2, 5), f = c(4, 6))
+    ) %>%
+    dm_add_pk(x, a) %>%
+    dm_add_pk(y, c) %>%
+    dm_add_pk(z, e) %>%
+    dm_add_fk(x, b, y) %>%
+    dm_add_fk(y, c, z)
+
+  expected <- tibble(a = 1:2, b = c(2, 5), d = c(3, NA), f = c(4, 6))
+  expect_identical(dm_flatten_to_tbl(dm, x, .recursive = TRUE), expected)
+  expect_identical(dm_flatten_to_tbl(dm, x, .recursive = TRUE, .join = full_join), expected)
+  expect_identical(dm_flatten_to_tbl(dm, x, .recursive = TRUE, .join = inner_join), expected[1, ])
 })
 
 test_that("prepare_dm_for_flatten() works", {
