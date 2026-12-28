@@ -303,7 +303,10 @@ get_names_table_postgres <- function(con) {
     con,
     sql(
       "SELECT table_schema as schema_name, table_name as table_name from information_schema.tables"
-    )
+    ),
+    # Naming the columns saves the round trip that asks the server for them,
+    # so that the query can also be built without a server.
+    vars = c("schema_name", "table_name")
   )
 }
 

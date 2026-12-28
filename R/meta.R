@@ -655,7 +655,9 @@ tbl_lc <- function(con, name, vars) {
   if (is.null(vars)) {
     from <- name
   } else {
-    quoted_vars <- DBI::dbQuoteIdentifier(con_from_src_or_con(con), vars)
+    # dbplyr quotes through DBI for a live connection and by dialect for a simulated one,
+    # so that the queries can also be built without a server.
+    quoted_vars <- dbplyr::sql_escape_ident(con_from_src_or_con(con), vars)
     from <- sql(paste0(
       "SELECT ",
       # Be especially persuasive for MySQL
