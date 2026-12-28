@@ -104,3 +104,18 @@ test_that("`dm_examine_constraints()` API (2)", {
     dm_examine_constraints(dm_test_obj(), foo = "bar")
   })
 })
+
+test_that("`dm_examine_constraints()` reports problems without ANSI escape codes (#1156)", {
+  withr::local_options(cli.num_colors = 256)
+
+  problem <-
+    dm(parent = tibble::tibble(pk = 1), child = tibble::tibble(fk = "a")) %>%
+    dm_add_pk(parent, pk) %>%
+    dm_add_fk(child, fk, parent) %>%
+    dm_examine_constraints() %>%
+    dplyr::filter(!is_key) %>%
+    dplyr::pull(problem)
+
+  expect_match(problem, "Can't join")
+  expect_no_match(problem, "\033", fixed = TRUE)
+})

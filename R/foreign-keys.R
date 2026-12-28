@@ -659,7 +659,8 @@ check_fk <- function(t1, t1_name, colname, t2, t2_name, pk, max_value = MAX_COMM
 
   # return error message if error occurred (possibly types didn't match etc.)
   if (is_condition(res_tbl)) {
-    return(conditionMessage(res_tbl))
+    # The message is stored as data, without the styling that cli adds for the console
+    return(cli::ansi_strip(conditionMessage(res_tbl)))
   }
 
   # return empty character if candidate
