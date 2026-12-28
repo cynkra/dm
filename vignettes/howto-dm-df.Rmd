@@ -109,7 +109,8 @@ dm_enum_pk_candidates(
   print(n = Inf)
 ```
 
-In such a case, a combination of columns can serve as the primary key, a so-called compound key.
+`dm_enum_pk_candidates()` checks one column at a time, so it does not report combinations of columns.
+Such a combination can serve as the primary key, called a *compound key*.
 The `weather` table has one row per airport (`origin`) and hour (`time_hour`).
 Neither column is unique on its own, but each combination of the two values occurs only once.
 
