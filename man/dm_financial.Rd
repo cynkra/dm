@@ -30,6 +30,10 @@ The \code{trans} table is excluded due to its size.
 \details{
 The data was obtained from the
 \href{https://huggingface.co/datasets/stanford-star/redelex}{redelex collection} on Hugging Face.
+It is also known as the Berka data set,
+published on \href{https://www.kaggle.com/datasets/marceloventura/the-berka-dataset}{Kaggle}
+under the CC0 1.0 license (public domain).
+
 In dm 1.1.2 and earlier, \code{dm_financial()} connected to a public MariaDB server
 that hosted the same data set and is no longer available.
 The included data differs from the data on that server:

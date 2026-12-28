@@ -12,6 +12,10 @@
 #' @details
 #' The data was obtained from the
 #' [redelex collection](https://huggingface.co/datasets/stanford-star/redelex) on Hugging Face.
+#' It is also known as the Berka data set,
+#' published on [Kaggle](https://www.kaggle.com/datasets/marceloventura/the-berka-dataset)
+#' under the CC0 1.0 license (public domain).
+#'
 #' In dm 1.1.2 and earlier, `dm_financial()` connected to a public MariaDB server
 #' that hosted the same data set and is no longer available.
 #' The included data differs from the data on that server:
