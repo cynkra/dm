@@ -42,3 +42,4 @@
 ^\.claude$
 ^\.devcontainer$
 ^air\.toml$
+^tests/testthat/backend-template\.R$
