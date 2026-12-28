@@ -17,7 +17,7 @@
 #'   `tidyselect` is supported, see [dplyr::select()] for details on the semantics.
 #' @param .recursive Logical, defaults to `FALSE`.
 #'   Should not only parent tables be joined to `.start`, but also their ancestors?
-#'   If a column is both primary key and foreign key of a parent table,
+#'   If a referenced key column of a parent table is also a foreign key,
 #'   left and full joins match its ancestors even for rows without a match in the parent table itself.
 #' @param .join The type of join to be performed, see [dplyr::join()].
 #' @family flattening functions
@@ -145,8 +145,8 @@ dm_flatten_to_tbl_impl <- function(
   prep_dm <- prepare_dm_for_flatten(dm, order_df$name, gotta_rename, position = .position)
 
   # Drop the first table in the list of join partners. (We have at least one table, `.start`.)
-  # (Working with `reduce2()` here and the `.init`-argument is the first table) in the case of only one table in the `dm` (table "start"),
-  # all code below is a no-op
+  # `join_for_flatten()` starts with the first table and joins the others to it.
+  # In the case of only one table in the `dm` (table "start"), all code below is a no-op.
   order_df <- order_df[-1, ]
   # the order given in the ellipsis determines the join-list; if empty ellipsis, this is a no-op.
   # `unname()` to avoid warning (tibble version ‘2.99.99.9012’ retains names in column vectors)

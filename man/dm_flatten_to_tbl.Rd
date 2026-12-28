@@ -23,7 +23,7 @@ If the argument is empty, all tables that can be reached will be included.
 
 \item{.recursive}{Logical, defaults to \code{FALSE}.
 Should not only parent tables be joined to \code{.start}, but also their ancestors?
-If a column is both primary key and foreign key of a parent table,
+If a referenced key column of a parent table is also a foreign key,
 left and full joins match its ancestors even for rows without a match in the parent table itself.}
 
 \item{.join}{The type of join to be performed, see \code{\link[dplyr:join]{dplyr::join()}}.}
