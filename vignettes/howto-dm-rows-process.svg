@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="458" viewBox="0 0 660 458" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" text-anchor="middle">
+  <title>The dm_rows_*() process</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="659" height="457" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+
+  <!-- Step 1: create the changeset dm and copy it next to the target -->
+  <rect x="40" y="16" width="270" height="54" rx="6" fill="#fff4ce" stroke="#9a6700"/>
+  <text x="175" y="39" font-weight="bold">1. Changeset dm</text>
+  <text x="175" y="58">rows that define the intended changes</text>
+
+  <rect x="16" y="108" width="628" height="102" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-dasharray="5 4"/>
+  <text x="628" y="130" text-anchor="end" fill="#57606a">Database</text>
+  <rect x="40" y="140" width="270" height="54" rx="6" fill="#fff4ce" stroke="#9a6700"/>
+  <text x="175" y="163" font-weight="bold">Changeset dm</text>
+  <text x="175" y="182">copied to temporary tables</text>
+  <rect x="350" y="140" width="270" height="54" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="485" y="163" font-weight="bold">Target dm</text>
+  <text x="485" y="182">the tables you want to modify</text>
+
+  <path d="M175 70 V139" stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="185" y="94" text-anchor="start" font-family="monospace">copy_dm_to()</text>
+
+  <!-- Both dm objects are passed to the dm_rows_*() function -->
+  <path d="M175 194 V247" stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M485 194 V247" stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <rect x="100" y="248" width="460" height="36" rx="6" fill="#ffffff" stroke="#57606a"/>
+  <text x="330" y="271" font-family="monospace">dm_rows_*(target, changeset, in_place = ...)</text>
+
+  <!-- Step 2: simulate, step 3: apply -->
+  <path d="M175 284 V347" stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="185" y="312" text-anchor="start" font-weight="bold">2. Simulate</text>
+  <text x="185" y="332" text-anchor="start" font-family="monospace">in_place = FALSE</text>
+  <path d="M485 284 V347" stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="495" y="312" text-anchor="start" font-weight="bold">3. Apply</text>
+  <text x="495" y="332" text-anchor="start" font-family="monospace">in_place = TRUE</text>
+
+  <rect x="40" y="348" width="270" height="94" rx="6" fill="#ffffff" stroke="#57606a" stroke-dasharray="5 4"/>
+  <text x="175" y="371" font-weight="bold">Preview: a new dm</text>
+  <text x="175" y="390">the database is not changed</text>
+  <text x="175" y="411">check row counts and run</text>
+  <text x="175" y="430" font-family="monospace">dm_examine_constraints()</text>
+  <rect x="350" y="348" width="270" height="94" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="485" y="391" font-weight="bold">Target dm is modified</text>
+  <text x="485" y="410">the changes are permanent</text>
+</svg>

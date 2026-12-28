@@ -35,6 +35,11 @@ All six methods take the same arguments and using them follows the same process:
 1. If desired, simulate changes with `in_place = FALSE` to double-check
 1. Apply changes with `in_place = TRUE`.
 
+![Diagram of the process.
+Step 1: a changeset dm with the intended changes is copied with copy_dm_to() into the database that holds the target dm.
+Both are passed to a dm_rows_\*() function.
+Step 2: with in_place = FALSE, the result is a preview in a new dm, the database is not changed, and you check it, for example with dm_examine_constraints().
+Step 3: with in_place = TRUE, the target dm in the database is permanently modified.](howto-dm-rows-process.svg){width=100%}\
 
 To start, a `dm` object is created containing the tables and rows that you want to change.
 This changeset `dm` is then copied into the same source as the dm you want to modify.
