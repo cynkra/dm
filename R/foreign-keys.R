@@ -102,6 +102,9 @@ dm_add_fk <- function(
 #' A call to `dm_add_pk()` that defines the primary key of a table can be copied,
 #' and turned into a reference to that key by renaming the function and adding the referencing table.
 #' If the foreign key columns are named differently from the primary key columns, they need to be adapted too.
+#' This holds for calls with positional arguments.
+#' With named arguments, `table =` has to become `ref_table =`.
+#' The `autoincrement` and `force` arguments of `dm_add_pk()` have to be dropped.
 #'
 #' The foreign key always points to the primary key of `ref_table`, which must exist.
 #' Use the `ref_columns` argument of [dm_add_fk()] to reference other columns.

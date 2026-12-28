@@ -54,6 +54,9 @@ The first arguments are in the same order as in \code{\link[=dm_add_pk]{dm_add_p
 A call to \code{dm_add_pk()} that defines the primary key of a table can be copied,
 and turned into a reference to that key by renaming the function and adding the referencing table.
 If the foreign key columns are named differently from the primary key columns, they need to be adapted too.
+This holds for calls with positional arguments.
+With named arguments, \verb{table =} has to become \verb{ref_table =}.
+The \code{autoincrement} and \code{force} arguments of \code{dm_add_pk()} have to be dropped.
 
 The foreign key always points to the primary key of \code{ref_table}, which must exist.
 Use the \code{ref_columns} argument of \code{\link[=dm_add_fk]{dm_add_fk()}} to reference other columns.

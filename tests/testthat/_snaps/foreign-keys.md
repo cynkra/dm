@@ -247,6 +247,14 @@
       Error in `dm_add_fk()`:
       ! Can't rename variables in this context.
 
+# dm_add_fk() rejects a key length mismatch
+
+    Code
+      dm_add_fk(my_dm, child, c(x, y), parent)
+    Condition
+      Error in `dm_add_fk()`:
+      ! length(ref_col_name) == length(col_name) is not TRUE
+
 # dm_add_rk() output
 
     Code
@@ -310,6 +318,14 @@
     Condition
       Error in `dm_add_rk()`:
       ! `on_delete` must be one of "no_action" or "cascade", not "bogus".
+
+# dm_add_rk() rejects a key length mismatch
+
+    Code
+      dm_add_rk(my_dm, parent, c(x, y), child)
+    Condition
+      Error in `dm_add_rk()`:
+      ! length(ref_col_name) == length(col_name) is not TRUE
 
 # dm_get_all_fks() with parent_table arg
 

@@ -297,6 +297,16 @@ test_that("dm_add_fk() rejects renaming in column selections (#739)", {
   )
 })
 
+test_that("dm_add_fk() rejects a key length mismatch", {
+  my_dm <-
+    dm(parent = tibble(a = 1), child = tibble(x = 1, y = 1)) %>%
+    dm_add_pk(parent, a)
+
+  expect_snapshot(error = TRUE, {
+    dm_add_fk(my_dm, child, c(x, y), parent)
+  })
+})
+
 test_that("dm_add_rk() is equivalent to dm_add_fk()", {
   my_dm <-
     dm(
@@ -370,6 +380,16 @@ test_that("dm_add_rk() errors", {
     dm_add_rk(my_dm, parent, x)
     # Bad action
     dm_add_rk(my_dm, parent, x, child, on_delete = "bogus")
+  })
+})
+
+test_that("dm_add_rk() rejects a key length mismatch", {
+  my_dm <-
+    dm(parent = tibble(a = 1), child = tibble(x = 1, y = 1)) %>%
+    dm_add_pk(parent, a)
+
+  expect_snapshot(error = TRUE, {
+    dm_add_rk(my_dm, parent, c(x, y), child)
   })
 })
 
