@@ -82,14 +82,99 @@ dm_add_fk <- function(
   ref_table_name <- dm_tbl_name(dm, {{ ref_table }})
   on_delete <- arg_match(on_delete)
 
-  table_obj <- tbl_impl(dm, table_name)
   col_expr <- enexpr(columns)
+  ref_col_expr <- enexpr(ref_columns)
+
+  dm_add_fk_expr_impl(dm, table_name, col_expr, ref_table_name, ref_col_expr, check, on_delete)
+}
+
+#' Add foreign keys, starting from the referenced table
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#'
+#' `dm_add_rk()` adds the same foreign key as [dm_add_fk()], but takes the referenced table first,
+#' followed by the foreign key columns and the table that contains them.
+#' `dm_add_rk(dm, ref_table, columns, table)` is equivalent to `dm_add_fk(dm, table, columns, ref_table)`.
+#'
+#' @details
+#' The first arguments are in the same order as in [dm_add_pk()].
+#' A call to `dm_add_pk()` that defines the primary key of a table can be copied,
+#' and turned into a reference to that key by renaming the function and adding the referencing table.
+#' If the foreign key columns are named differently from the primary key columns, they need to be adapted too.
+#'
+#' The foreign key always points to the primary key of `ref_table`, which must exist.
+#' Use the `ref_columns` argument of [dm_add_fk()] to reference other columns.
+#'
+#' @inheritParams dm_add_fk
+#'
+#' @family foreign key functions
+#'
+#' @return An updated `dm` with an additional foreign key relation.
+#'
+#' @export
+#' @examples
+#' my_dm <- dm(
+#'   customers = data.frame(customer_id = 1:3),
+#'   orders = data.frame(order_id = 1:2, customer_id = c(1L, 3L))
+#' )
+#'
+#' # The second call is a copy of the first, with the referencing table added:
+#' my_dm %>%
+#'   dm_add_pk(customers, customer_id) %>%
+#'   dm_add_rk(customers, customer_id, orders) %>%
+#'   dm_get_all_fks()
+#'
+#' # The same foreign key with dm_add_fk():
+#' my_dm %>%
+#'   dm_add_pk(customers, customer_id) %>%
+#'   dm_add_fk(orders, customer_id, customers) %>%
+#'   dm_get_all_fks()
+dm_add_rk <- function(
+  dm,
+  ref_table,
+  columns,
+  table,
+  ...,
+  check = FALSE,
+  on_delete = c("no_action", "cascade")
+) {
+  check_dots_empty()
+  dm_local_error_call()
+  check_not_zoomed(dm)
+  ref_table_name <- dm_tbl_name(dm, {{ ref_table }})
+  table_name <- dm_tbl_name(dm, {{ table }})
+  on_delete <- arg_match(on_delete)
+
+  check_required(columns)
+  col_expr <- enexpr(columns)
+
+  dm_add_fk_expr_impl(dm, table_name, col_expr, ref_table_name, NULL, check, on_delete)
+}
+
+# Shared by dm_add_fk() and dm_add_rk(), which capture their arguments and own the errors.
+# A `NULL` in `ref_col_expr` refers to the primary key.
+dm_add_fk_expr_impl <- function(
+  dm,
+  table_name,
+  col_expr,
+  ref_table_name,
+  ref_col_expr,
+  check,
+  on_delete,
+  error_call = caller_env()
+) {
+  table_obj <- tbl_impl(dm, table_name)
   # A key refers to existing columns by name.
   # A renaming selection would store the new name, which is not a column of the table.
-  col_name <- names(eval_select_indices(col_expr, colnames(table_obj), allow_rename = FALSE))
+  col_name <- names(eval_select_indices(
+    col_expr,
+    colnames(table_obj),
+    allow_rename = FALSE,
+    error_call = error_call
+  ))
 
   ref_table_obj <- tbl_impl(dm, ref_table_name)
-  ref_col_expr <- enexpr(ref_columns)
   if (is.null(ref_col_expr)) {
     ref_key <- dm_get_pk_impl(dm, ref_table_name)
 
@@ -102,12 +187,19 @@ dm_add_fk <- function(
     ref_col_name <- names(eval_select_indices(
       ref_col_expr,
       colnames(ref_table_obj),
-      allow_rename = FALSE
+      allow_rename = FALSE,
+      error_call = error_call
     ))
   }
 
   # FIXME: COMPOUND:: Clean check with proper error message
-  stopifnot(length(ref_col_name) == length(col_name))
+  if (length(ref_col_name) != length(col_name)) {
+    # Same condition as from `stopifnot()`, but with the call of the exported function
+    stop(simpleError(
+      "length(ref_col_name) == length(col_name) is not TRUE",
+      call = frame_call(error_call)
+    ))
+  }
 
   if (check) {
     if (!is_subset(table_obj, !!col_name, ref_table_obj, !!ref_col_name)) {

@@ -297,6 +297,82 @@ test_that("dm_add_fk() rejects renaming in column selections (#739)", {
   )
 })
 
+test_that("dm_add_rk() is equivalent to dm_add_fk()", {
+  my_dm <-
+    dm(
+      parent = tibble(a = 1:3, b = 4:6),
+      child = tibble(x = 1:2, y = 4:5)
+    )
+
+  dm_single <- dm_add_pk(my_dm, parent, a)
+  dm_compound <- dm_add_pk(my_dm, parent, c(a, b))
+
+  expect_identical(
+    dm_add_rk(dm_single, parent, x, child),
+    dm_add_fk(dm_single, child, x, parent)
+  )
+  expect_identical(
+    dm_add_rk(dm_compound, parent, c(x, y), child),
+    dm_add_fk(dm_compound, child, c(x, y), parent)
+  )
+  expect_identical(
+    dm_add_rk(dm_single, parent, x, child, on_delete = "cascade"),
+    dm_add_fk(dm_single, child, x, parent, on_delete = "cascade")
+  )
+  expect_identical(
+    dm_add_rk(dm_compound, parent, c(x, y), child, check = TRUE),
+    dm_add_fk(dm_compound, child, c(x, y), parent, check = TRUE)
+  )
+})
+
+test_that("dm_add_rk() supports strings, tidyselect and embracing", {
+  my_dm <-
+    dm(parent = tibble(a = 1), child = tibble(x = 1)) %>%
+    dm_add_pk(parent, a)
+
+  add_rk <- function(dm, ref_table, columns, table) {
+    dm_add_rk(dm, {{ ref_table }}, {{ columns }}, {{ table }})
+  }
+
+  expected <- dm_add_fk(my_dm, child, x, parent)
+  expect_identical(dm_add_rk(my_dm, "parent", "x", "child"), expected)
+  expect_identical(dm_add_rk(my_dm, parent, starts_with("x"), child), expected)
+  expect_identical(add_rk(my_dm, parent, x, child), expected)
+})
+
+test_that("dm_add_rk() output", {
+  expect_snapshot({
+    dm(parent = tibble(a = 1, b = 1), child = tibble(x = 1, y = 1)) %>%
+      dm_add_pk(parent, c(a, b)) %>%
+      dm_add_rk(parent, c(x, y), child, on_delete = "cascade") %>%
+      dm_get_all_fks()
+  })
+})
+
+test_that("dm_add_rk() errors", {
+  no_pk <- dm(parent = tibble(a = 1), child = tibble(x = 2))
+  my_dm <- dm_add_pk(no_pk, parent, a)
+
+  expect_snapshot(error = TRUE, {
+    # No primary key
+    dm_add_rk(no_pk, parent, x, child)
+    # Non-empty dots
+    dm_add_rk(my_dm, parent, x, child, a)
+    # Zoomed
+    dm_add_rk(dm_zoom_to(my_dm, parent), parent, x, child)
+    # Failed check
+    dm_add_rk(my_dm, parent, x, child, check = TRUE)
+    # Bad columns
+    dm_add_rk(my_dm, parent, z, child)
+    dm_add_rk(my_dm, parent, c(zz = x), child)
+    dm_add_rk(my_dm, parent, table = child)
+    # Missing table
+    dm_add_rk(my_dm, parent, x)
+    # Bad action
+    dm_add_rk(my_dm, parent, x, child, on_delete = "bogus")
+  })
+})
+
 
 # all foreign keys --------------------------------------------------------------------
 

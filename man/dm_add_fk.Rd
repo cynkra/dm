@@ -92,6 +92,7 @@ try(
 }
 \seealso{
 Other foreign key functions:
+\code{\link[=dm_add_rk]{dm_add_rk()}},
 \code{\link[=dm_enum_fk_candidates]{dm_enum_fk_candidates()}},
 \code{\link[=dm_get_all_fks]{dm_get_all_fks()}},
 \code{\link[=dm_rm_fk]{dm_rm_fk()}}
